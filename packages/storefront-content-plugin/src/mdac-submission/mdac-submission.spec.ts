@@ -1,4 +1,5 @@
 import type { MdacSubmitOutcome } from './mdac-submitter';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -202,16 +203,19 @@ describe('MDAC submission outcomes', () => {
     });
 
     it('keeps unrecognised official responses for a human check', async () => {
-        const { store } = await tempStore();
+        const { store, dir } = await tempStore();
         const job = await record(store);
         vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         await applyOutcome(store, job, {
             status: 'MANUAL',
             detail: 'submit response not recognised as an acknowledgement',
+            html: '<html><body>unexpected</body></html>',
             log: [],
         });
         expect(job.status).toBe('MANUAL');
         expect(job.lastError).toContain('not recognised');
+        expect(job.log.join('\n')).toContain('.ack.html');
+        expect(readFileSync(`${dir}/${job.id}.ack.html`, 'utf8')).toContain('unexpected');
     });
 });
 

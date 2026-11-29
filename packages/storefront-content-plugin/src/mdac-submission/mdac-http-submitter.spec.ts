@@ -110,5 +110,6 @@ describe('MDAC http submitter', () => {
         expect(outcome.status).toBe('FAILED');
         if (outcome.status !== 'FAILED') return;
         expect(outcome.detail).toContain('not recognised');
+        expect(outcome.html).toContain('Service maintenance');
     });
 });

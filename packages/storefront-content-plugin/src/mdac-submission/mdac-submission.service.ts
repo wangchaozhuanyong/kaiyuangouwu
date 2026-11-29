@@ -206,6 +206,10 @@ export class MdacSubmissionService implements OnModuleInit, OnModuleDestroy {
         if (outcome.status === 'MANUAL') {
             record.status = 'MANUAL';
             record.lastError = outcome.detail.slice(0, 300);
+            if (outcome.html) {
+                const file = await store.writeEvidence(record.id, outcome.html).catch(() => undefined);
+                if (file) record.log.push(`reviewable response saved as ${file}`);
+            }
             return;
         }
         record.lastError = `${outcome.reason}: ${outcome.detail}`.slice(0, 300);

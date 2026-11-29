@@ -148,6 +148,13 @@ export class MdacSubmissionStore {
         return file;
     }
 
+    /** Keeps the official response so an unrecognised acknowledgement can be reviewed later. */
+    async writeEvidence(id: string, html: string): Promise<string> {
+        const file = `${id}.ack.html`;
+        await writeFile(join(this.root, file), html.slice(0, 400_000), 'utf8');
+        return file;
+    }
+
     async readReceipt(id: string, file: string): Promise<Buffer | undefined> {
         if (!/^[0-9a-f-]{36}\.pdf$/.test(file) || !file.startsWith(id)) return undefined;
         try {
