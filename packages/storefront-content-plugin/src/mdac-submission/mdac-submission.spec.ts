@@ -1,6 +1,6 @@
 import type { MdacSubmitOutcome } from './mdac-submitter';
 import { readFileSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -128,8 +128,7 @@ describe('MDAC submission store', () => {
     });
 });
 
-describe('MDAC submission outcomes', () => {
-    const service = new MdacSubmissionService({} as never);
+describe('MDAC submission outcomes', () => {    const service = new MdacSubmissionService({} as never);
     type ApplyOutcome = (
         store: MdacSubmissionStore,
         record: Awaited<ReturnType<MdacSubmissionStore['create']>>,
@@ -291,5 +290,20 @@ describe('MDAC admin queue', () => {
             language: 'zh',
         });
         expect((await admin.cancel(queued.id))?.status).toBe('FAILED');
+    });
+});
+describe('MDAC worker boot safety', () => {
+    it('disables the worker instead of failing boot when the job directory is unusable', async () => {
+        const dir = await mkdtemp(join(tmpdir(), 'mdac-boot-'));
+        tempDirs.push(dir);
+        const blocker = join(dir, 'not-a-directory');
+        await writeFile(blocker, 'x');
+        process.env.STOREFRONT_MDAC_SUBMIT_ENABLED = 'true';
+        process.env.STOREFRONT_MDAC_SUBMIT_DIR = join(blocker, 'child');
+        const service = new MdacSubmissionService({} as never);
+        await expect(service.onModuleInit()).resolves.toBeUndefined();
+        service.onModuleDestroy();
+        delete process.env.STOREFRONT_MDAC_SUBMIT_ENABLED;
+        delete process.env.STOREFRONT_MDAC_SUBMIT_DIR;
     });
 });
