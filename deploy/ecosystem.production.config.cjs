@@ -24,6 +24,13 @@ const sharedEnvironment = {
     STORE_DOMAIN_BYPASS_HOSTS: '',
     // Eligibility also requires this domain to be an active binding for the current channel.
     STOREFRONT_MDAC_ALLOWED_DOMAIN: process.env.STOREFRONT_MDAC_ALLOWED_DOMAIN ?? 'damatong.net',
+    // Arrival card submission stays opt-in: the worker posts to the immigration form
+    // itself, so a release never turns it on implicitly. The HTTP driver needs no browser.
+    STOREFRONT_MDAC_SUBMIT_ENABLED: process.env.STOREFRONT_MDAC_SUBMIT_ENABLED === 'true' ? 'true' : 'false',
+    STOREFRONT_MDAC_SUBMIT_DRIVER: process.env.STOREFRONT_MDAC_SUBMIT_DRIVER ?? 'http',
+    STOREFRONT_MDAC_SUBMIT_DRY_RUN: process.env.STOREFRONT_MDAC_SUBMIT_DRY_RUN === 'true' ? 'true' : 'false',
+    STOREFRONT_MDAC_SUBMIT_DIR: process.env.STOREFRONT_MDAC_SUBMIT_DIR ?? '/var/lib/damatong/mdac-submissions',
+    STOREFRONT_MDAC_SUBMIT_INTERVAL_MS: process.env.STOREFRONT_MDAC_SUBMIT_INTERVAL_MS ?? '20000',
     STORE_DOMAIN_AUTOMATION_MODE: process.env.STORE_DOMAIN_AUTOMATION_MODE ?? 'manual',
     CLOUDFLARE_SAAS_API_TOKEN: process.env.CLOUDFLARE_SAAS_API_TOKEN,
     CLOUDFLARE_SAAS_ZONE_ID: process.env.CLOUDFLARE_SAAS_ZONE_ID,

@@ -289,7 +289,9 @@ export class MdacSubmitter {
             /(?:pin|kod|rujukan)[^A-Za-z0-9]{0,12}([A-Z0-9]{8,20})/iu.exec(text)?.[1] ??
             '';
         const referenceNo =
-            /(?:reference|rujukan|no\.? rujukan)[^A-Za-z0-9]{0,14}([A-Z0-9-]{6,24})/iu.exec(text)?.[1] ?? pin;
+            /reference(?:\s*(?:no\.?|number))?[^A-Za-z0-9]{0,6}([A-Z0-9-]{6,24})/iu.exec(text)?.[1] ??
+            /(?:rujukan|no\.?\s*rujukan)[^A-Za-z0-9]{0,14}([A-Z0-9-]{6,24})/iu.exec(text)?.[1] ??
+            pin;
         const pdf = await this.downloadReceipt(page, context, log);
         if (!pin && !referenceNo) {
             return {
