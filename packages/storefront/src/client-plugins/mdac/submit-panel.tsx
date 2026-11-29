@@ -22,9 +22,12 @@ interface SubmittedTraveler {
 
 const pollInterval = 4000;
 const pollBudget = 5 * 60_000;
-const fieldLabels = new Map(
-    [...personalFields, ...tripFields].map(field => [field.key, [field.zh, field.en] as const]),
-);
+
+/** Pure lookup over the shared field definitions; no module-level collection state. */
+function labelForField(key: string) {
+    const field = [...personalFields, ...tripFields].find(item => item.key === key);
+    return field ? ([field.zh, field.en] as const) : undefined;
+}
 
 export function MdacSubmitPanel({
     language,
@@ -159,7 +162,7 @@ export function MdacSubmitPanel({
             } else if (fields) {
                 const labels = fields
                     .split(',')
-                    .map(key => fieldLabels.get(key))
+                    .map(key => labelForField(key))
                     .filter((label): label is readonly [string, string] => Boolean(label))
                     .map(([zh, en]) => t(zh, en));
                 setMessage(
