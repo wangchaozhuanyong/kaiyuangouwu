@@ -13,6 +13,7 @@ import {
     type MdacSubmissionService,
     type MdacSubmissionView,
 } from './mdac-submission';
+import { personalFields, tripFields } from './model';
 
 interface SubmittedTraveler {
     name: string;
@@ -21,6 +22,9 @@ interface SubmittedTraveler {
 
 const pollInterval = 4000;
 const pollBudget = 5 * 60_000;
+const fieldLabels = new Map(
+    [...personalFields, ...tripFields].map(field => [field.key, [field.zh, field.en] as const]),
+);
 
 export function MdacSubmitPanel({
     language,
@@ -142,16 +146,45 @@ export function MdacSubmitPanel({
                 ),
             );
         } catch (error) {
-            // Reviewed local copy only; the server message is used as a signal, never shown raw.
-            const serviceDisabled = error instanceof Error && /尚?未启用|not enabled/iu.test(error.message);
-            setMessage(
-                serviceDisabled
-                    ? t(
-                          '自动提交服务尚未启用，请使用官方入口完成提交。',
-                          'Automatic submission is not enabled. Use the official form below.',
-                      )
-                    : storefrontErrorMessage(error, language),
-            );
+            // Reviewed local copy only; the server reason is matched, never shown raw.
+            const reason = error instanceof Error ? error.message : '';
+            const fields = /MDAC_INVALID_FIELDS:([A-Za-z0-9,]+)/u.exec(reason)?.[1];
+            if (/MDAC_GATE_DENIED|未获准/u.test(reason)) {
+                setMessage(
+                    t(
+                        '本店未获准自动提交，请使用下方官方入口完成提交。',
+                        'This store is not allowed to submit automatically. Use the official form below.',
+                    ),
+                );
+            } else if (fields) {
+                const labels = fields
+                    .split(',')
+                    .map(key => fieldLabels.get(key))
+                    .filter((label): label is readonly [string, string] => Boolean(label))
+                    .map(([zh, en]) => t(zh, en));
+                setMessage(
+                    t(
+                        `这些资料没通过校验：${labels.join('、')}。请返回修改后重试。`,
+                        `These details did not pass: ${labels.join(', ')}. Correct them and retry.`,
+                    ),
+                );
+            } else if (/MDAC_DIR_UNAVAILABLE|目录/u.test(reason)) {
+                setMessage(
+                    t(
+                        '提交目录暂不可用，请使用官方入口完成提交。',
+                        'The submission store is unavailable. Use the official form below.',
+                    ),
+                );
+            } else if (/尚?未启用|not enabled/iu.test(reason)) {
+                setMessage(
+                    t(
+                        '自动提交服务尚未启用，请使用官方入口完成提交。',
+                        'Automatic submission is not enabled. Use the official form below.',
+                    ),
+                );
+            } else {
+                setMessage(storefrontErrorMessage(error, language));
+            }
         } finally {
             pending.current = false;
             if (mounted.current) {
