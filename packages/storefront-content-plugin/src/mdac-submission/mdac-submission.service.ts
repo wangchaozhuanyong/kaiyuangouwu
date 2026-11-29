@@ -63,7 +63,15 @@ export class MdacSubmissionService implements OnModuleInit, OnModuleDestroy {
 
     async onModuleInit(): Promise<void> {
         if (!submissionEnabled()) return;
-        this.store = await MdacSubmissionStore.create(submissionDirectory());
+        // A read-only or missing job directory must disable the worker, never the API boot.
+        try {
+            this.store = await MdacSubmissionStore.create(submissionDirectory());
+        } catch (error) {
+            this.logger.error(
+                `MDAC submission worker disabled: job directory unavailable (${String(error).slice(0, 160)})`,
+            );
+            return;
+        }
         this.schedule(2_000);
         this.logger.log(`MDAC submission worker enabled (${submissionDirectory()})`);
     }
@@ -303,7 +311,12 @@ export class MdacSubmissionService implements OnModuleInit, OnModuleDestroy {
 
     private async requireStore(): Promise<MdacSubmissionStore> {
         if (!this.store) {
-            this.store = await MdacSubmissionStore.create(submissionDirectory());
+            try {
+                this.store = await MdacSubmissionStore.create(submissionDirectory());
+            } catch (error) {
+                this.logger.error(`MDAC job directory unavailable: ${String(error).slice(0, 160)}`);
+                throw new UserInputError('自动提交目录暂不可用，请使用官方入口完成提交');
+            }
         }
         return this.store;
     }
