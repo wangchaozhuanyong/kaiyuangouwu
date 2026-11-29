@@ -3,15 +3,19 @@ import { RequestContext, UserInputError } from '@vendure/core';
 
 import { StorefrontContentService } from '../storefront-content.service';
 
+import { MdacHttpSubmitter, type MdacHttpOutcome } from './mdac-http-submitter';
 import { MdacSubmissionStore, type MdacSubmissionRecord } from './mdac-submission.store';
 import {
     malaysiaTodayIso,
     normalizeOfficialPayload,
     submissionWindowOpensAt,
+    type MdacOfficialPayload,
     type MdacSubmissionInput,
     type MdacSubmissionStatus,
 } from './mdac-submission.types';
 import { MdacSubmitter, type MdacSubmitOutcome } from './mdac-submitter';
+
+type DriverOutcome = MdacSubmitOutcome | MdacHttpOutcome;
 
 export interface MdacSubmissionView {
     id: string;
@@ -147,12 +151,7 @@ export class MdacSubmissionService implements OnModuleInit, OnModuleDestroy {
                 await store.save(record);
                 return;
             }
-            const submitter = new MdacSubmitter({
-                dryRun: process.env.STOREFRONT_MDAC_SUBMIT_DRY_RUN === 'true',
-                proxy: process.env.STOREFRONT_MDAC_SUBMIT_PROXY?.trim() || undefined,
-                headless: process.env.STOREFRONT_MDAC_SUBMIT_HEADLESS !== 'false',
-                channel: process.env.STOREFRONT_MDAC_SUBMIT_CHANNEL?.trim() || undefined,
-            });
+            const submitter = this.createSubmitter();
             const outcome = await submitter.submit(record.payload, record.log);
             await this.apply(store, record, outcome);
         } catch (error) {
@@ -165,10 +164,25 @@ export class MdacSubmissionService implements OnModuleInit, OnModuleDestroy {
         }
     }
 
+    /** `http` needs no browser; `browser` drives the real form through Playwright. */
+    private createSubmitter(): { submit(payload: MdacOfficialPayload, log: string[]): Promise<DriverOutcome> } {
+        const dryRun = process.env.STOREFRONT_MDAC_SUBMIT_DRY_RUN === 'true';
+        const proxy = process.env.STOREFRONT_MDAC_SUBMIT_PROXY?.trim() || undefined;
+        if ((process.env.STOREFRONT_MDAC_SUBMIT_DRIVER?.trim() || 'http') === 'browser') {
+            return new MdacSubmitter({
+                dryRun,
+                proxy,
+                headless: process.env.STOREFRONT_MDAC_SUBMIT_HEADLESS !== 'false',
+                channel: process.env.STOREFRONT_MDAC_SUBMIT_CHANNEL?.trim() || undefined,
+            });
+        }
+        return new MdacHttpSubmitter({ dryRun, proxy });
+    }
+
     private async apply(
         store: MdacSubmissionStore,
         record: MdacSubmissionRecord,
-        outcome: MdacSubmitOutcome,
+        outcome: DriverOutcome,
     ): Promise<void> {
         record.log = outcome.log;
         if (outcome.status === 'DONE') {

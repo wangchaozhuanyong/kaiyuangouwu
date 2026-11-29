@@ -26,14 +26,19 @@ if (!payloadPath) {
 }
 
 const { MdacSubmitter } = await import('../dist/mdac-submission/mdac-submitter.js');
+const { MdacHttpSubmitter } = await import('../dist/mdac-submission/mdac-http-submitter.js');
 
 const payload = JSON.parse(await readFile(payloadPath, 'utf8'));
-const submitter = new MdacSubmitter({
-    dryRun: !args.includes('--submit'),
-    headless: !args.includes('--headful'),
-    proxy: process.env.STOREFRONT_MDAC_SUBMIT_PROXY,
-    channel: process.env.STOREFRONT_MDAC_SUBMIT_CHANNEL?.trim() || undefined,
-});
+const proxy = process.env.STOREFRONT_MDAC_SUBMIT_PROXY;
+const dryRun = !args.includes('--submit');
+const submitter = args.includes('--http')
+    ? new MdacHttpSubmitter({ dryRun, proxy })
+    : new MdacSubmitter({
+          dryRun,
+          headless: !args.includes('--headful'),
+          proxy,
+          channel: process.env.STOREFRONT_MDAC_SUBMIT_CHANNEL?.trim() || undefined,
+      });
 const log = [];
 const outcome = await submitter.submit(payload, log);
 

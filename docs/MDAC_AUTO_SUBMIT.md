@@ -66,14 +66,17 @@ packages/next-admin/src/pages/Plugins/
 | `STOREFRONT_MDAC_SUBMIT_DRY_RUN`     | `true` 只填表并解滑块，不点提交                             |
 | `STOREFRONT_MDAC_SUBMIT_DIR`         | 任务与回执目录                                              |
 | `STOREFRONT_MDAC_SUBMIT_PROXY`       | 出站代理，避免单 IP 高频                                    |
-| `STOREFRONT_MDAC_SUBMIT_CHANNEL`     | `chrome` 时使用系统 Chrome，留空用 Playwright 自带 Chromium |
-| `STOREFRONT_MDAC_SUBMIT_HEADLESS`    | `false` 时开窗调试                                          |
+| `STOREFRONT_MDAC_SUBMIT_DRIVER`      | `http`（默认，无需浏览器）或 `browser`（Playwright）        |
+| `STOREFRONT_MDAC_SUBMIT_CHANNEL`     | 仅 browser 驱动：`chrome` 时使用系统 Chrome                 |
+| `STOREFRONT_MDAC_SUBMIT_HEADLESS`    | 仅 browser 驱动：`false` 时开窗调试                         |
 | `STOREFRONT_MDAC_SUBMIT_INTERVAL_MS` | 轮询间隔，默认 20s                                          |
 
 未开 `STOREFRONT_MDAC_SUBMIT_ENABLED` 时，面板仍显示，点提交会得到
 「自动提交服务尚未启用」，客户可走下方官方入口手动填写。
 
-运行环境需要 Playwright 与 Chromium：
+`http` 驱动直接取登记页的 `_sourcePage` / `__fp` 与 JSESSIONID，按官方字段名 POST，
+不需要 Chromium；提交前按页面自身方式把滑块轨迹 POST 到 `/mdac/captcha`。
+`browser` 驱动保留真浏览器填表与拼图拖动，需要 Playwright 与 Chromium：
 
 ```bash
 bun add -d playwright          # 或复用仓库根依赖
