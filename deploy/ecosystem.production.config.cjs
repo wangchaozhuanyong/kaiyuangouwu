@@ -24,9 +24,10 @@ const sharedEnvironment = {
     STORE_DOMAIN_BYPASS_HOSTS: '',
     // Eligibility also requires this domain to be an active binding for the current channel.
     STOREFRONT_MDAC_ALLOWED_DOMAIN: process.env.STOREFRONT_MDAC_ALLOWED_DOMAIN ?? 'damatong.net',
-    // Arrival card submission stays opt-in: the worker posts to the immigration form
-    // itself, so a release never turns it on implicitly. The HTTP driver needs no browser.
-    STOREFRONT_MDAC_SUBMIT_ENABLED: process.env.STOREFRONT_MDAC_SUBMIT_ENABLED === 'true' ? 'true' : 'false',
+    // Arrival card submission is customer-initiated: every job starts from a traveller
+    // pressing submit in the storefront. The worker is therefore on unless a release
+    // explicitly opts out; DRY_RUN stays opt-in so a dry run never becomes the default.
+    STOREFRONT_MDAC_SUBMIT_ENABLED: process.env.STOREFRONT_MDAC_SUBMIT_ENABLED === 'false' ? 'false' : 'true',
     STOREFRONT_MDAC_SUBMIT_DRIVER: process.env.STOREFRONT_MDAC_SUBMIT_DRIVER ?? 'http',
     STOREFRONT_MDAC_SUBMIT_DRY_RUN: process.env.STOREFRONT_MDAC_SUBMIT_DRY_RUN === 'true' ? 'true' : 'false',
     STOREFRONT_MDAC_SUBMIT_DIR: process.env.STOREFRONT_MDAC_SUBMIT_DIR ?? '/var/lib/damatong/mdac-submissions',

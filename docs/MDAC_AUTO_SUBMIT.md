@@ -62,7 +62,7 @@ packages/next-admin/src/pages/Plugins/
 | 变量                                 | 作用                                                        |
 | ------------------------------------ | ----------------------------------------------------------- |
 | `STOREFRONT_MDAC_ALLOWED_DOMAIN`     | 只有该域名的 ACTIVE 店铺能启用入境卡插件（沿用原策略）      |
-| `STOREFRONT_MDAC_SUBMIT_ENABLED`     | `true` 才启动 worker 并允许建单                             |
+| `STOREFRONT_MDAC_SUBMIT_ENABLED`     | 默认开启（客户点提交才建单）；显式 `false` 可停用           |
 | `STOREFRONT_MDAC_SUBMIT_DRY_RUN`     | `true` 只填表并解滑块，不点提交                             |
 | `STOREFRONT_MDAC_SUBMIT_DIR`         | 任务与回执目录                                              |
 | `STOREFRONT_MDAC_SUBMIT_PROXY`       | 出站代理，避免单 IP 高频                                    |
