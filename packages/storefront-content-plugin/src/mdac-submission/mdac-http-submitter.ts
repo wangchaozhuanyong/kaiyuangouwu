@@ -11,8 +11,14 @@ export type MdacHttpOutcome =
           receiptMime?: string;
           log: string[];
       }
-    | { status: 'FAILED'; reason: 'captcha' | 'validation' | 'network' | 'unknown'; detail: string; log: string[] }
-    | { status: 'MANUAL'; detail: string; screenshot?: string; log: string[] };
+    | {
+          status: 'FAILED';
+          reason: 'captcha' | 'validation' | 'network' | 'unknown';
+          detail: string;
+          html?: string;
+          log: string[];
+      }
+    | { status: 'MANUAL'; detail: string; html?: string; log: string[] };
 
 const timeoutMs = 45_000;
 
@@ -157,6 +163,7 @@ export class MdacHttpSubmitter {
                 status: 'FAILED',
                 reason: rejection ? 'validation' : 'unknown',
                 detail: (rejection ?? 'submit response not recognised as an acknowledgement').slice(0, 200),
+                html,
                 log,
             };
         }
@@ -170,7 +177,7 @@ export class MdacHttpSubmitter {
             pin;
         const pdf = await this.downloadReceipt(html, form);
         if (!pin && !referenceNo) {
-            return { status: 'MANUAL', detail: 'acknowledgement without a readable PIN', log };
+            return { status: 'MANUAL', detail: 'acknowledgement without a readable PIN', html, log };
         }
         return {
             status: 'DONE',

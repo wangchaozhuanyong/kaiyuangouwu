@@ -19,7 +19,7 @@ export type MdacSubmitOutcome =
           detail: string;
           log: string[];
       }
-    | { status: 'MANUAL'; detail: string; screenshot?: string; log: string[] };
+    | { status: 'MANUAL'; detail: string; screenshot?: string; html?: string; log: string[] };
 
 const dateFields = ['dob', 'passExpDte', 'arrDt', 'depDt'] as const;
 const textFields = [
