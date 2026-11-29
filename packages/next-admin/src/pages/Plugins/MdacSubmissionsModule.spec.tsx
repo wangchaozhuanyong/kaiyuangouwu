@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../hooks/use-admin-query', () => ({
     useAdminQuery: (...args: unknown[]) => mocks.query(...args),
 }));
+vi.mock('../../components/FeatureHelp', () => ({ FeatureHelpButton: () => null }));
 vi.mock('@apollo/client/react', () => ({
     useMutation: (document: { definitions: Array<{ name?: { value: string } }> }) =>
         document.definitions[0]?.name?.value === 'RetryMdacSubmission'

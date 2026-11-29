@@ -2,6 +2,7 @@ import { useMutation } from '@apollo/client/react';
 import { useState } from 'react';
 
 import { AdminButton } from '../../components/AdminControls';
+import { FeatureHelpButton } from '../../components/FeatureHelp';
 import { useAdminQuery } from '../../hooks/use-admin-query';
 import { toUserFacingError } from '../../utils/user-facing-error';
 
@@ -69,7 +70,25 @@ export function MdacSubmissionsModule() {
         <section className="space-y-4">
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-lg font-semibold">入境卡提交</h1>
+                    <h1 className="flex items-center gap-2 text-lg font-semibold">
+                        入境卡提交
+                        <FeatureHelpButton
+                            title="入境卡提交"
+                            content={{
+                                purpose:
+                                    '客户在店铺页核对完马来西亚入境卡资料后，由服务提交到移民局登记页并取回回执。',
+                                requirements: [
+                                    '只有获准启用入境卡插件的店铺才会建单；同一护照同一抵达日只保留一条任务',
+                                    '官方只接受抵达前三天内的申报，更早的任务在队列里等待窗口',
+                                    '重新提交只对未成功或需人工确认的任务可用，终止只对排队中或提交中的任务可用',
+                                ],
+                                example:
+                                    '旅客在抵达前一天提交，队列立即执行；回执号与 PDF 出现在客户页面和本页。',
+                                impact:
+                                    '重新提交会清空尝试次数并重新排队；终止后该任务不会再自动提交，需要人工处理。',
+                            }}
+                        />
+                    </h1>
                     <p className="text-sm text-slate-500">
                         客户在店铺页确认后由服务提交到马来西亚移民局；共 {total} 条任务。
                     </p>
