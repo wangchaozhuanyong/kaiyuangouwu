@@ -16,6 +16,8 @@ const receipt = {
 describe('private offline receipt proof', () => {
     it('preserves actual receipt time and amount in a verified signed receipt', () => {
         expect(verifyOfflinePaymentProof(createOfflinePaymentProof(receipt))).toEqual(receipt);
+        const minimal = { ...receipt, transactionId: '', evidenceReference: '' };
+        expect(verifyOfflinePaymentProof(createOfflinePaymentProof(minimal))).toEqual(minimal);
     });
     it('rejects tampered amount, receipt, malformed proof, future time and invalid money', () => {
         const proof = createOfflinePaymentProof(receipt);

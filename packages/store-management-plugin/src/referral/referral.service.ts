@@ -1098,7 +1098,7 @@ export class ReferralService implements OnApplicationBootstrap {
                 receipt.orderId === String(orderId) &&
                 receipt.paymentId === String(payment.id) &&
                 receipt.amount === payment.amount &&
-                receipt.transactionId === payment.transactionId
+                (receipt.transactionId ?? '') === (payment.transactionId ?? '')
                 ? receipt.receivedAt
                 : NaN;
         });

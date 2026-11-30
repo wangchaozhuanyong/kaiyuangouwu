@@ -1010,56 +1010,6 @@
     .desktop-store-layout .payment-method-list label {
         padding: 18px;
     }
-    .desktop-store-layout .order-confirmation-page {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 340px;
-        gap: 24px;
-        align-content: start;
-        padding-top: 32px;
-    }
-    .desktop-store-layout
-        :is(.order-confirmation-hero, .order-confirmation-summary, .order-confirmation-actions) {
-        width: 100%;
-        max-width: none;
-        margin: 0;
-        text-align: left;
-    }
-    .desktop-store-layout .order-confirmation-icon {
-        margin: 0 0 12px;
-    }
-    .desktop-store-layout .order-confirmation-hero {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 36px;
-        min-height: 280px;
-        background: var(--surface, var(--paper));
-        border-radius: var(--skin-card-radius);
-        box-shadow: var(--skin-card-shadow);
-        border: var(--skin-card-outline, 0);
-    }
-    .desktop-store-layout .order-confirmation-summary {
-        margin: 0;
-        padding: 28px;
-    }
-    .desktop-store-layout .order-confirmation-actions {
-        grid-column: 1 / -1;
-        display: flex;
-        justify-content: center;
-        gap: 16px;
-        margin: 0;
-    }
-    .desktop-store-layout .order-confirmation-actions button {
-        min-width: 180px;
-        max-width: 300px;
-        border-radius: var(--skin-control-radius);
-    }
-    .desktop-store-layout .order-confirmation-page .digital-delivery-panel {
-        grid-column: 1 / -1;
-        max-width: none;
-        margin-inline: 0;
-    }
 
     .desktop-account-layout :is(.favorites-page, .history-page) .product-section {
         margin: 0;

@@ -25,7 +25,8 @@ const filters: Array<{ label: string; value?: MdacAdminSubmission['status'] }> =
 
 const secondaryButton =
     'border border-slate-200 bg-white px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50';
-const primaryButton = 'bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50';
+const primaryButton =
+    'bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50';
 
 /** Reviewed operators copy; the stored reason is matched, never rendered raw. */
 function failureReason(item: MdacAdminSubmission) {
@@ -67,7 +68,7 @@ export function MdacSubmissionsModule() {
     }
 
     return (
-        <section className="space-y-4">
+        <section className="h-full min-h-0 space-y-4 overflow-y-auto bg-slate-50 p-5 sm:p-8">
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="flex items-center gap-2 text-lg font-semibold">
@@ -84,8 +85,7 @@ export function MdacSubmissionsModule() {
                                 ],
                                 example:
                                     '旅客在抵达前一天提交，队列立即执行；回执号与 PDF 出现在客户页面和本页。',
-                                impact:
-                                    '重新提交会清空尝试次数并重新排队；终止后该任务不会再自动提交，需要人工处理。',
+                                impact: '重新提交会清空尝试次数并重新排队；终止后该任务不会再自动提交，需要人工处理。',
                             }}
                         />
                     </h1>

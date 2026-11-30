@@ -53,7 +53,7 @@ export function offlineReceiptMatches(
         receipt.channelId === String(ctx.channelId) &&
         receipt.currencyCode === String(order.currencyCode) &&
         receipt.amount === payment.amount &&
-        receipt.transactionId === payment.transactionId,
+        (receipt.transactionId ?? '') === (payment.transactionId ?? ''),
     );
 }
 

@@ -72,8 +72,14 @@ export interface OfflineRecovery {
 }
 type Action = 'confirm' | 'retry' | 'prepare' | 'submit' | 'refund-only';
 type OrderRecord = NonNullable<OrderOperationsData['order']>;
-const buttonClass = 'rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50';
-const fieldClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs';
+const buttonClass =
+    'rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50';
+const fieldClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900';
+
+function formatCurrentDateTimeLocal(date = new Date()): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 
 export function OfflineOrderPaymentPanel({
     order,
@@ -112,9 +118,8 @@ export function OfflineOrderPaymentPanel({
     );
     const [submit, submitState] = useMutation<{ submitLegacyOfflineOrder: OfflineRecovery }>(SUBMIT_LEGACY);
     const [action, setAction] = useState<Action | null>(null);
-    const [transactionId, setTransactionId] = useState('');
-    const [evidenceReference, setEvidenceReference] = useState('');
-    const [receivedAt, setReceivedAt] = useState('');
+    const [receivedAt, setReceivedAt] = useState(() => formatCurrentDateTimeLocal());
+    const [receivedAtEdited, setReceivedAtEdited] = useState(false);
     const [note, setNote] = useState('');
     const [method, setMethod] = useState('');
     const [error, setError] = useState('');
@@ -135,16 +140,17 @@ export function OfflineOrderPaymentPanel({
     if (!legacy && !payment) return null;
     const open = (next: Action) => {
         setError('');
-        if (
-            next === 'confirm' &&
-            (!transactionId.trim() ||
-                !evidenceReference.trim() ||
-                !receivedAt ||
-                !Number.isFinite(Date.parse(receivedAt)) ||
-                Date.parse(receivedAt) > Date.now())
-        ) {
-            setError('请填写实际交易号、到账凭证及不晚于当前时间的实际到账时间');
-            return;
+        if (next === 'confirm') {
+            const effectiveReceivedAt = receivedAtEdited ? receivedAt : formatCurrentDateTimeLocal();
+            if (!receivedAtEdited) setReceivedAt(effectiveReceivedAt);
+            if (
+                !effectiveReceivedAt ||
+                !Number.isFinite(Date.parse(effectiveReceivedAt)) ||
+                Date.parse(effectiveReceivedAt) > Date.now()
+            ) {
+                setError('请填写不晚于当前时间的实际到账时间');
+                return;
+            }
         }
         setAction(next);
     };
@@ -157,14 +163,13 @@ export function OfflineOrderPaymentPanel({
         try {
             const context = sensitiveActionContext(password);
             if (action === 'confirm' && payment) {
+                const effectiveReceivedAt = receivedAt || formatCurrentDateTimeLocal();
                 const result = await confirm({
                     variables: {
                         input: {
                             paymentId: payment.id,
                             expectedAmount: payment.amount,
-                            transactionId: transactionId.trim(),
-                            evidenceReference: evidenceReference.trim(),
-                            receivedAt: new Date(receivedAt).toISOString(),
+                            receivedAt: new Date(effectiveReceivedAt).toISOString(),
                             idempotencyKey: key,
                             note: note.trim(),
                         },
@@ -230,16 +235,31 @@ export function OfflineOrderPaymentPanel({
     };
     return (
         <section
-            className="space-y-3 rounded-xl bg-slate-50 p-4"
+            className="space-y-4 rounded-xl border border-amber-200 bg-white p-4 shadow-2xs sm:p-5"
             aria-label={legacy ? '历史模拟单恢复' : '客服核款'}
         >
-            <h3 className="text-sm font-bold">
-                {legacy
-                    ? '历史模拟单逐笔恢复'
-                    : payment?.state === 'Error'
-                      ? '已核款，待业务复核'
-                      : '待客服确认实际收款'}
-            </h3>
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                    <h3 className="text-sm font-bold text-slate-900">
+                        {legacy
+                            ? '历史模拟单逐笔恢复'
+                            : payment?.state === 'Error'
+                              ? '已核款，待业务复核'
+                              : '待客服确认实际收款'}
+                    </h3>
+                    {payment && payment.state === 'PendingManual' && !accepted && (
+                        <p className="mt-1 text-xs text-slate-500">
+                            核实应收 {formatMoney(payment.amount, order.currencyCode)}
+                            。确认会结算此笔原付款；未实际到账时请勿确认。
+                        </p>
+                    )}
+                </div>
+                {payment && (
+                    <span className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-amber-800">
+                        应收 {formatMoney(payment.amount, order.currencyCode)}
+                    </span>
+                )}
+            </div>
             {notice && (
                 <p role="status" className="text-xs text-emerald-700">
                     {notice}
@@ -252,42 +272,34 @@ export function OfflineOrderPaymentPanel({
             )}
             {payment && payment.state === 'PendingManual' && !accepted && (
                 <>
-                    <p className="text-xs text-slate-600">
-                        核实应收 {formatMoney(payment.amount, order.currencyCode)}
-                        。确认会结算此笔原付款；未实际到账时请勿确认。
-                    </p>
                     {canFinance ? (
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            <AdminField label="实际交易号">
-                                <AdminInput
-                                    className={fieldClass}
-                                    maxLength={180}
-                                    value={transactionId}
-                                    onChange={e => setTransactionId(e.target.value)}
-                                    disabled={busy}
-                                />
-                            </AdminField>
-                            <AdminField label="实际到账时间">
+                        <div className="grid gap-3 md:grid-cols-[17rem_minmax(0,1fr)]">
+                            <AdminField
+                                label="实际到账时间"
+                                description="默认当前操作时间，可按实际到账调整"
+                                layout="stacked"
+                                className="text-xs font-medium text-slate-700"
+                            >
                                 <AdminInput
                                     type="datetime-local"
                                     className={fieldClass}
                                     value={receivedAt}
-                                    onChange={e => setReceivedAt(e.target.value)}
+                                    onChange={e => {
+                                        setReceivedAtEdited(true);
+                                        setReceivedAt(e.target.value);
+                                    }}
                                     disabled={busy}
                                 />
                             </AdminField>
-                            <AdminField label="到账凭证引用" description="填写银行回执编号或已留存凭证的位置">
-                                <AdminInput
-                                    className={fieldClass}
-                                    maxLength={1000}
-                                    value={evidenceReference}
-                                    onChange={e => setEvidenceReference(e.target.value)}
-                                    disabled={busy}
-                                />
-                            </AdminField>
-                            <AdminField label="核款说明" layout="stacked">
+                            <AdminField
+                                label="核款说明（选填）"
+                                layout="stacked"
+                                className="text-xs font-medium text-slate-700"
+                            >
                                 <AdminTextArea
+                                    rows={2}
                                     className={fieldClass}
+                                    placeholder="选填：可填写打款人、收款账户或核对备注"
                                     maxLength={1000}
                                     value={note}
                                     onChange={e => setNote(e.target.value)}
@@ -299,14 +311,16 @@ export function OfflineOrderPaymentPanel({
                         <p className="text-xs text-slate-600">当前岗位没有敏感店铺财务核款权限。</p>
                     )}
                     {canFinance && (
-                        <AdminButton
-                            className={buttonClass}
-                            type="button"
-                            disabled={busy}
-                            onClick={() => open('confirm')}
-                        >
-                            核实到账并确认原付款
-                        </AdminButton>
+                        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                            <AdminButton
+                                className={buttonClass}
+                                type="button"
+                                disabled={busy}
+                                onClick={() => open('confirm')}
+                            >
+                                核实到账并确认原付款
+                            </AdminButton>
+                        </div>
                     )}
                 </>
             )}

@@ -132,6 +132,13 @@
 .support-channel-row:is([data-channel='wechat'], [data-channel='whatsapp']) .support-channel-icon {
     color: var(--success);
 }
+.order-confirmation-icon.is-pending,
+.order-confirmation-icon.is-alert {
+    color: var(--warning);
+}
+.order-confirmation-icon.is-danger {
+    color: var(--danger);
+}
 .trust-item.item-delivery .trust-icon-box,
 .support-channel-row:is([data-channel='telegram'], [data-channel='qq'], [data-channel='qq_group'])
     .support-channel-icon {

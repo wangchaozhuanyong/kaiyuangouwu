@@ -57,8 +57,8 @@ export function CustomerServiceFeedbackModule() {
     const result = data?.customerServiceFeedbacks;
 
     return (
-        <div className="min-h-full bg-slate-50">
-            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 sm:px-8">
+        <div className="flex h-full flex-col bg-slate-50">
+            <header className="shrink-0 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 sm:px-8">
                 <div>
                     <h1 className="text-xl font-semibold text-slate-950">
                         客服服务评价{' '}
@@ -79,7 +79,7 @@ export function CustomerServiceFeedbackModule() {
                     <RefreshCw size={15} aria-hidden="true" /> 刷新
                 </AdminButton>
             </header>
-            <main className="space-y-4 px-5 py-6 sm:px-8">
+            <main className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-6 sm:px-8">
                 {error && (
                     <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
                         客服评价读取失败，请稍后重试。

@@ -5,6 +5,7 @@ import {
     Check,
     CircleAlert,
     CircleCheck,
+    Clock,
     Copy,
     Gift,
     House,
@@ -1379,6 +1380,14 @@ export function OrderConfirmationPage({
     const isTestOrder = order != null && isSettledTestOrder(order);
     const isAwaitingManual = order?.state === 'AwaitingManualPayment';
     const [copiedOrderCode, setCopiedOrderCode] = useState(false);
+    useEffect(() => {
+        setCopiedOrderCode(false);
+    }, [order?.code]);
+    useEffect(() => {
+        if (!copiedOrderCode) return;
+        const timer = window.setTimeout(() => setCopiedOrderCode(false), 2500);
+        return () => window.clearTimeout(timer);
+    }, [copiedOrderCode]);
     const needsAdditionalPayment = order?.state === 'ArrangingAdditionalPayment';
     const isBeingModified = order?.state === 'Modifying';
     const isCancelled = order?.state === 'Cancelled';
@@ -1484,70 +1493,339 @@ export function OrderConfirmationPage({
             </Subpage>
         );
     }
+    const confirmationTone = isCancelled
+        ? 'is-danger'
+        : needsAdditionalPayment || isBeingModified
+          ? 'is-alert'
+          : isAwaitingManual
+            ? 'is-pending'
+            : 'is-success';
+    const heroTitle = isAwaitingManual
+        ? isZh
+            ? '订单已提交，待客服确认收款'
+            : 'Order submitted, awaiting payment confirmation'
+        : isTestOrder
+          ? isZh
+              ? '测试支付成功'
+              : 'Test payment complete'
+          : needsAdditionalPayment
+            ? isZh
+                ? '订单待补款'
+                : 'Additional payment needed'
+            : isBeingModified
+              ? isZh
+                  ? '商家正在调整订单'
+                  : 'The merchant is updating your order'
+              : isCancelled
+                ? isZh
+                    ? '订单已取消'
+                    : 'Order cancelled'
+                : isZh
+                  ? '订单提交成功'
+                  : 'Order confirmed';
+    const heroDetail = isAwaitingManual
+        ? isZh
+            ? '请复制订单号并联系客服。客服核实实际到账后，商家会处理交付。'
+            : 'Copy your order number and contact support. Delivery starts after support verifies your payment.'
+        : isTestOrder
+          ? isZh
+              ? '测试付款和订单流程已完成，未真实扣款、发货或扣库存，不计入收入和返利。'
+              : 'Test checkout is complete. No real charge, delivery, stock deduction, revenue or rewards.'
+          : needsAdditionalPayment
+            ? isZh
+                ? '订单金额已调整，请核对下方补款金额与支付方式后确认支付。'
+                : 'Your order total changed. Review the additional amount and payment method before confirming.'
+            : isBeingModified
+              ? isZh
+                  ? '请等待商家结束修改，订单会显示更新后的处理状态。'
+                  : 'Wait for the merchant to finish the update and check the order status.'
+              : isCancelled
+                ? isZh
+                    ? '交付已停止。如已付款，请查看退款进度或联系商家。'
+                    : 'Delivery has stopped. If you paid, check the refund status or contact the merchant.'
+                : isZh
+                  ? '支付状态已更新，请保留订单号。'
+                  : 'The payment status has been updated. Keep your order number.';
+    const hasDigitalItems = orderHasDigitalDelivery(order);
+    const confirmationSteps: Array<{
+        title: string;
+        detail: string;
+        state: 'done' | 'current' | 'upcoming' | 'danger';
+    }> = isAwaitingManual
+        ? [
+              {
+                  title: isZh ? '订单已提交' : 'Order submitted',
+                  detail: isZh ? '商品清单已保留' : 'Order details saved',
+                  state: 'done',
+              },
+              {
+                  title: isZh ? '联系客服核款' : 'Contact support',
+                  detail: isZh ? '出示订单号核实到账' : 'Share code to verify payment',
+                  state: 'current',
+              },
+              {
+                  title: isZh ? '核实后交付' : 'Merchant delivery',
+                  detail: isZh ? '确认收款后安排交付' : 'Starts after verification',
+                  state: 'upcoming',
+              },
+          ]
+        : isTestOrder
+          ? [
+                {
+                    title: isZh ? '测试下单完成' : 'Test checkout done',
+                    detail: isZh ? '付款流程已验证' : 'Flow verified',
+                    state: 'done',
+                },
+                {
+                    title: isZh ? '未真实扣款' : 'No real charge',
+                    detail: isZh ? '仅用于本地或预览验收' : 'Simulated payment only',
+                    state: 'done',
+                },
+                {
+                    title: isZh ? '不扣库存与返利' : 'No stock or reward',
+                    detail: isZh ? '不计入店铺收入统计' : 'Excluded from revenue',
+                    state: 'done',
+                },
+            ]
+          : needsAdditionalPayment
+            ? [
+                  {
+                      title: isZh ? '订单金额已更新' : 'Order adjusted',
+                      detail: isZh ? '商家调整了订单应付' : 'Order total updated',
+                      state: 'done',
+                  },
+                  {
+                      title: isZh ? '核对并补款' : 'Pay balance',
+                      detail: isZh ? '请在下方完成差额支付' : 'Complete payment below',
+                      state: 'current',
+                  },
+                  {
+                      title: isZh ? '继续安排交付' : 'Resume delivery',
+                      detail: isZh ? '补款到账后继续处理' : 'Starts once settled',
+                      state: 'upcoming',
+                  },
+              ]
+            : isBeingModified
+              ? [
+                    {
+                        title: isZh ? '订单已创建' : 'Order created',
+                        detail: isZh ? '订单信息已保留' : 'Order record saved',
+                        state: 'done',
+                    },
+                    {
+                        title: isZh ? '商家调整中' : 'Merchant updating',
+                        detail: isZh ? '正在修改商品或金额' : 'Updating items or total',
+                        state: 'current',
+                    },
+                    {
+                        title: isZh ? '查看最新结果' : 'Check update',
+                        detail: isZh ? '调整完成后自动同步' : 'Status refreshes here',
+                        state: 'upcoming',
+                    },
+                ]
+              : isCancelled
+                ? [
+                      {
+                          title: isZh ? '订单已提交' : 'Order submitted',
+                          detail: isZh ? '订单记录已保留' : 'Order record kept',
+                          state: 'done',
+                      },
+                      {
+                          title: isZh ? '订单已取消' : 'Order cancelled',
+                          detail: isZh ? '交付流程已停止' : 'Delivery has stopped',
+                          state: 'danger',
+                      },
+                      {
+                          title: isZh ? '核对退款进度' : 'Check refund',
+                          detail: isZh ? '如已付款请联系客服' : 'Contact support if paid',
+                          state: 'upcoming',
+                      },
+                  ]
+                : [
+                      {
+                          title: isZh ? '订单已确认' : 'Order confirmed',
+                          detail: isZh ? '支付状态已更新' : 'Payment updated',
+                          state: 'done',
+                      },
+                      {
+                          title: isZh ? '商家准备中' : 'Preparing order',
+                          detail: hasDigitalItems
+                              ? isZh
+                                  ? '数字内容准备就绪中'
+                                  : 'Preparing digital items'
+                              : isZh
+                                ? '正在安排打包与履约'
+                                : 'Preparing shipment',
+                          state: 'current',
+                      },
+                      {
+                          title: isZh ? '完成交付' : 'Delivery complete',
+                          detail: hasDigitalItems
+                              ? isZh
+                                  ? '在下方或安全链接领取'
+                                  : 'Claim below or via link'
+                              : isZh
+                                ? '可在订单页查看物流'
+                                : 'Track in My orders',
+                          state: 'upcoming',
+                      },
+                  ];
+    const copyOrderCode = () => {
+        if (!navigator.clipboard?.writeText) {
+            setCopiedOrderCode(false);
+            return;
+        }
+        void navigator.clipboard
+            .writeText(order.code)
+            .then(() => setCopiedOrderCode(true))
+            .catch(() => setCopiedOrderCode(false));
+    };
+
     return (
         <main className="page subpage order-confirmation-page">
-            <section className="order-confirmation-hero">
-                <span className="order-confirmation-icon">
-                    {needsAdditionalPayment || isBeingModified || isCancelled ? (
-                        <CircleAlert aria-hidden="true" />
-                    ) : (
-                        <CircleCheck aria-hidden="true" />
+            <div className="order-confirmation-main">
+                <section className={`order-confirmation-hero ${confirmationTone}`}>
+                    <div className="order-confirmation-hero-head">
+                        <span className={`order-confirmation-icon ${confirmationTone}`}>
+                            {isAwaitingManual ? (
+                                <Clock aria-hidden="true" />
+                            ) : needsAdditionalPayment || isBeingModified || isCancelled ? (
+                                <CircleAlert aria-hidden="true" />
+                            ) : (
+                                <CircleCheck aria-hidden="true" />
+                            )}
+                        </span>
+                        <div className="order-confirmation-hero-heading">
+                            <p>
+                                {isTestOrder
+                                    ? isZh
+                                        ? '测试订单'
+                                        : 'Test order'
+                                    : isZh
+                                      ? '订单状态'
+                                      : 'Order status'}
+                            </p>
+                            <h1>{heroTitle}</h1>
+                        </div>
+                    </div>
+                    <p className="order-confirmation-hero-detail">{heroDetail}</p>
+                    <div className="order-confirmation-code-bar">
+                        <div className="order-confirmation-code-meta">
+                            <span>{isZh ? '订单号' : 'Order number'}</span>
+                            <strong>{order.code}</strong>
+                        </div>
+                        <button
+                            type="button"
+                            className="order-confirmation-copy-button"
+                            onClick={copyOrderCode}
+                        >
+                            {copiedOrderCode ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                            <span>
+                                {copiedOrderCode
+                                    ? isZh
+                                        ? '订单号已复制'
+                                        : 'Order number copied'
+                                    : isZh
+                                      ? '复制订单号'
+                                      : 'Copy order number'}
+                            </span>
+                        </button>
+                    </div>
+                    <ol
+                        className="order-confirmation-steps"
+                        aria-label={isZh ? '订单处理进度' : 'Order progress'}
+                    >
+                        {confirmationSteps.map((step, index) => (
+                            <li key={step.title} className={`order-confirmation-step is-${step.state}`}>
+                                <span className="order-confirmation-step-index" aria-hidden="true">
+                                    {step.state === 'done' ? <Check /> : index + 1}
+                                </span>
+                                <div>
+                                    <strong>{step.title}</strong>
+                                    <small>{step.detail}</small>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+                {!isTestOrder && !isAwaitingManual && hasDigitalItems && (
+                    <DigitalReceiptPanel
+                        api={api}
+                        order={order}
+                        language={language}
+                        market={market}
+                        confirmationToken={confirmationToken}
+                    />
+                )}
+                {!isTestOrder && !isAwaitingManual && (
+                    <OrderAdditionalPaymentPanel
+                        api={api}
+                        order={order}
+                        market={market}
+                        language={language}
+                        confirmationToken={confirmationToken}
+                    />
+                )}
+                <div className="order-confirmation-actions">
+                    {isAwaitingManual && (
+                        <button
+                            type="button"
+                            className="primary-action"
+                            onClick={() => navigateTo({ name: 'support' })}
+                        >
+                            <MessageCircle aria-hidden="true" />
+                            {isZh ? '联系客服核款' : 'Contact support'}
+                        </button>
                     )}
-                </span>
-                <p>{isTestOrder ? (isZh ? '测试订单' : 'Test order') : isZh ? '订单状态' : 'Order status'}</p>
-                <h1>
-                    {isAwaitingManual
-                        ? isZh
-                            ? '订单已提交，待客服确认收款'
-                            : 'Order submitted, awaiting payment confirmation'
-                        : isTestOrder
-                          ? isZh
-                              ? '测试支付成功'
-                              : 'Test payment complete'
-                          : needsAdditionalPayment
-                            ? isZh
-                                ? '订单待补款'
-                                : 'Additional payment needed'
-                            : isBeingModified
-                              ? isZh
-                                  ? '商家正在调整订单'
-                                  : 'The merchant is updating your order'
-                              : isCancelled
-                                ? isZh
-                                    ? '订单已取消'
-                                    : 'Order cancelled'
-                                : isZh
-                                  ? '订单提交成功'
-                                  : 'Order confirmed'}
-                </h1>
-                <span>
-                    {isAwaitingManual
-                        ? isZh
-                            ? '请复制订单号并联系客服。客服核实实际到账后，商家会处理交付。'
-                            : 'Copy your order number and contact support. Delivery starts after support verifies your payment.'
-                        : isTestOrder
-                          ? isZh
-                              ? '测试付款和订单流程已完成，未真实扣款、发货或扣库存，不计入收入和返利。'
-                              : 'Test checkout is complete. No real charge, delivery, stock deduction, revenue or rewards.'
-                          : needsAdditionalPayment
-                            ? isZh
-                                ? '订单金额已调整，请核对下方补款金额与支付方式后确认支付。'
-                                : 'Your order total changed. Review the additional amount and payment method before confirming.'
-                            : isBeingModified
-                              ? isZh
-                                  ? '请等待商家结束修改，订单会显示更新后的处理状态。'
-                                  : 'Wait for the merchant to finish the update and check the order status.'
-                              : isCancelled
-                                ? isZh
-                                    ? '交付已停止。如已付款，请查看退款进度或联系商家。'
-                                    : 'Delivery has stopped. If you paid, check the refund status or contact the merchant.'
-                                : isZh
-                                  ? '支付状态已更新，请保留订单号。'
-                                  : 'The payment status has been updated. Keep your order number.'}
-                </span>
-            </section>
-            <section className="order-confirmation-summary">
-                <dl>
+                    <button
+                        type="button"
+                        className={isAwaitingManual ? 'secondary-action' : 'primary-action'}
+                        onClick={() => navigateTo({ name: 'home' })}
+                    >
+                        <House aria-hidden="true" />
+                        {isZh ? '继续购物' : 'Continue shopping'}
+                    </button>
+                    {customer && (
+                        <button
+                            type="button"
+                            className="secondary-action"
+                            onClick={() =>
+                                navigateTo({
+                                    name: 'orders',
+                                    tab:
+                                        isTestOrder || isCancelled || isBeingModified
+                                            ? undefined
+                                            : needsAdditionalPayment || isAwaitingManual
+                                              ? 'pending'
+                                              : 'shipping',
+                                })
+                            }
+                        >
+                            <Package aria-hidden="true" />
+                            {isZh ? '查看我的订单' : 'View my orders'}
+                        </button>
+                    )}
+                </div>
+            </div>
+            <aside className="order-confirmation-summary" aria-label={isZh ? '订单摘要' : 'Order summary'}>
+                <header className="order-confirmation-summary-header">
+                    <h2>{isZh ? '订单摘要' : 'Order summary'}</h2>
+                    {order.totalQuantity > 0 && (
+                        <span>{isZh ? `共 ${order.totalQuantity} 件` : `${order.totalQuantity} items`}</span>
+                    )}
+                </header>
+                {order.lines.length > 0 && (
+                    <div className="order-confirmation-items">
+                        {order.lines.map(line => (
+                            <div key={line.id} className="order-confirmation-item">
+                                <span>{line.productVariant.name}</span>
+                                <small>×{line.quantity}</small>
+                                <b>{formatMoney(line.linePriceWithTax, order.currencyCode, locale)}</b>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                <dl className="price-summary order-confirmation-facts">
                     <div>
                         <dt>{isZh ? '订单号' : 'Order number'}</dt>
                         <dd>{order.code}</dd>
@@ -1564,7 +1842,19 @@ export function OrderConfirmationPage({
                             )}
                         </dd>
                     </div>
-                    <div>
+                    {!isTestOrder && order.checkoutShipping && (
+                        <div>
+                            <dt>{isZh ? '配送时效' : 'Delivery estimate'}</dt>
+                            <dd>{shippingEstimate(order, language)}</dd>
+                        </div>
+                    )}
+                    {order.customFields?.deliveryEmail && (
+                        <div>
+                            <dt>{isZh ? '交付邮箱' : 'Delivery email'}</dt>
+                            <dd>{order.customFields.deliveryEmail}</dd>
+                        </div>
+                    )}
+                    <div className="summary-total order-confirmation-total">
                         <dt>
                             {isTestOrder
                                 ? isZh
@@ -1580,98 +1870,13 @@ export function OrderConfirmationPage({
                                 : formatMoney(order.totalWithTax, order.currencyCode, locale)}
                         </dd>
                     </div>
-                    {!isTestOrder && order.checkoutShipping && (
-                        <div>
-                            <dt>{isZh ? '配送时效' : 'Delivery estimate'}</dt>
-                            <dd>{shippingEstimate(order, language)}</dd>
-                        </div>
-                    )}
                 </dl>
                 <small>
                     {isZh
                         ? '请保留订单号。游客订单只能在有限时间内通过当前链接查看。'
                         : 'Keep your order number. Guest access through this link is available for a limited time.'}
                 </small>
-            </section>
-            {!isTestOrder && !isAwaitingManual && orderHasDigitalDelivery(order) && (
-                <DigitalReceiptPanel
-                    api={api}
-                    order={order}
-                    language={language}
-                    market={market}
-                    confirmationToken={confirmationToken}
-                />
-            )}
-            {!isTestOrder && !isAwaitingManual && (
-                <OrderAdditionalPaymentPanel
-                    api={api}
-                    order={order}
-                    market={market}
-                    language={language}
-                    confirmationToken={confirmationToken}
-                />
-            )}
-            <div className="order-confirmation-actions">
-                {isAwaitingManual && (
-                    <>
-                        <button
-                            type="button"
-                            className="primary-action"
-                            onClick={() => navigateTo({ name: 'support' })}
-                        >
-                            <MessageCircle aria-hidden="true" />
-                            {isZh ? '联系客服核款' : 'Contact support'}
-                        </button>
-                        <button
-                            type="button"
-                            className="secondary-action"
-                            onClick={() => {
-                                void navigator.clipboard
-                                    .writeText(order.code)
-                                    .then(() => setCopiedOrderCode(true))
-                                    .catch(() => setCopiedOrderCode(false));
-                            }}
-                        >
-                            <Copy aria-hidden="true" />
-                            {copiedOrderCode
-                                ? isZh
-                                    ? '订单号已复制'
-                                    : 'Order number copied'
-                                : isZh
-                                  ? '复制订单号'
-                                  : 'Copy order number'}
-                        </button>
-                    </>
-                )}
-                <button
-                    type="button"
-                    className={isAwaitingManual ? 'secondary-action' : 'primary-action'}
-                    onClick={() => navigateTo({ name: 'home' })}
-                >
-                    <House aria-hidden="true" />
-                    {isZh ? '继续购物' : 'Continue shopping'}
-                </button>
-                {customer && (
-                    <button
-                        type="button"
-                        className="secondary-action"
-                        onClick={() =>
-                            navigateTo({
-                                name: 'orders',
-                                tab:
-                                    isTestOrder || isCancelled || isBeingModified
-                                        ? undefined
-                                        : needsAdditionalPayment || isAwaitingManual
-                                          ? 'pending'
-                                          : 'shipping',
-                            })
-                        }
-                    >
-                        <Package aria-hidden="true" />
-                        {isZh ? '查看我的订单' : 'View my orders'}
-                    </button>
-                )}
-            </div>
+            </aside>
         </main>
     );
 }

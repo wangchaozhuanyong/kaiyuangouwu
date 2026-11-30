@@ -1305,7 +1305,7 @@ export class StoreCouponLifecycleService implements OnApplicationBootstrap {
                 offlineProof.paymentId !== String(payment.id) ||
                 String(offlineProof.currencyCode) !== String(order.currencyCode) ||
                 offlineProof.amount !== payment.amount ||
-                offlineProof.transactionId !== payment.transactionId
+                (offlineProof.transactionId ?? '') !== (payment.transactionId ?? '')
             )
                 return '客服核款的实际到账证据无法核实';
             // Refund-only preparation recognizes funds, never redeems an invalid coupon or approves delivery.

@@ -31,11 +31,11 @@ import { OFFLINE_MANUAL_HANDLER } from './offline-manual-payment';
 export interface ConfirmOfflinePaymentInput {
     paymentId: ID;
     expectedAmount: number;
-    transactionId: string;
-    evidenceReference: string;
-    receivedAt: string;
+    transactionId?: string | null;
+    evidenceReference?: string | null;
+    receivedAt?: string | null;
     idempotencyKey: string;
-    note?: string;
+    note?: string | null;
 }
 interface RecoveryRecord {
     draftOrderId: string;
@@ -82,10 +82,14 @@ export class OfflinePaymentService {
 
     async confirm(ctx: RequestContext, input: ConfirmOfflinePaymentInput): Promise<Payment> {
         this.assertAdmin(ctx);
-        const transactionId = bounded(input.transactionId, 180, '实际交易号');
-        const evidenceReference = bounded(input.evidenceReference, 1000, '到账凭证');
+        const transactionId = optionalBounded(input.transactionId, 180, '实际交易号');
+        const evidenceReference = optionalBounded(input.evidenceReference, 1000, '到账凭证');
         const idempotencyKey = bounded(input.idempotencyKey, 128, '请求编号');
-        const receivedAt = Date.parse(input.receivedAt);
+        const noteText = optionalBounded(input.note, 1000, '核款说明');
+        const receivedAt =
+            input.receivedAt == null || String(input.receivedAt).trim() === ''
+                ? Date.now()
+                : Date.parse(input.receivedAt);
         if (
             !Number.isSafeInteger(input.expectedAmount) ||
             input.expectedAmount < 0 ||
@@ -115,22 +119,24 @@ export class OfflinePaymentService {
                 .set({ updatedAt: () => 'updatedAt' })
                 .where('id = :id', { id: tx.channelId })
                 .execute();
-            const duplicate = await this.connection
-                .getRepository(tx, Payment)
-                .createQueryBuilder('receipt')
-                .innerJoin('receipt.order', 'receiptOrder')
-                .where('receipt.transactionId = :transactionId', { transactionId })
-                .andWhere('receiptOrder.salesChannelId = :channelId', { channelId: tx.channelId })
-                .andWhere('receipt.id != :paymentId', { paymentId: payment.id })
-                .getMany();
-            if (duplicate.some(item => item.metadata?.offlineManual?.receiptProof))
-                throw new UserInputError('该实际交易号已登记在另一笔订单，请先核对原收款');
+            if (transactionId) {
+                const duplicate = await this.connection
+                    .getRepository(tx, Payment)
+                    .createQueryBuilder('receipt')
+                    .innerJoin('receipt.order', 'receiptOrder')
+                    .where('receipt.transactionId = :transactionId', { transactionId })
+                    .andWhere('receiptOrder.salesChannelId = :channelId', { channelId: tx.channelId })
+                    .andWhere('receipt.id != :paymentId', { paymentId: payment.id })
+                    .getMany();
+                if (duplicate.some(item => item.metadata?.offlineManual?.receiptProof))
+                    throw new UserInputError('该实际交易号已登记在另一笔订单，请先核对原收款');
+            }
             const recorded = payment.metadata?.offlineManual?.confirmation;
             if (recorded?.idempotencyKey) {
                 if (
                     recorded.idempotencyKey !== idempotencyKey ||
-                    recorded.transactionId !== transactionId ||
-                    recorded.evidenceReference !== evidenceReference ||
+                    (recorded.transactionId ?? '') !== transactionId ||
+                    (recorded.evidenceReference ?? '') !== evidenceReference ||
                     recorded.receivedAt !== receivedAt ||
                     payment.amount !== input.expectedAmount
                 )
@@ -169,7 +175,7 @@ export class OfflinePaymentService {
                     ...payment.metadata.offlineManual,
                     confirmation: {
                         ...receipt,
-                        note: input.note?.trim().slice(0, 1000) ?? '',
+                        note: noteText,
                         verifiedAt: new Date().toISOString(),
                     },
                     receiptProof: createOfflinePaymentProof(receipt),
@@ -185,9 +191,16 @@ export class OfflinePaymentService {
                 if (reviewed.metadata?.manualReview?.receivedState === 'Settled') return reviewed;
                 throw new UserInputError(settled.message);
             }
+            const noteSummary = [
+                transactionId ? `客服核款：${transactionId}` : '客服核实已收款',
+                `实际到账时间 ${new Date(receivedAt).toISOString()}`,
+                noteText ? `核款说明：${noteText}` : '',
+            ]
+                .filter(Boolean)
+                .join('；');
             await this.orders.addNoteToOrder(tx, {
                 id: order.id,
-                note: `客服核款：${transactionId}；实际到账时间 ${new Date(receivedAt).toISOString()}`,
+                note: noteSummary,
                 isPublic: false,
             });
             return settled;
@@ -216,7 +229,7 @@ export class OfflinePaymentService {
                 proof.orderId !== String(fresh.order.id) ||
                 proof.channelId !== String(tx.channelId) ||
                 proof.amount !== fresh.amount ||
-                proof.transactionId !== fresh.transactionId
+                (proof.transactionId ?? '') !== (fresh.transactionId ?? '')
             )
                 throw new UserInputError('该付款没有可重核的真实收款证据');
             const order = await this.orders.findOne(tx, fresh.order.id, [...relations], 'business');
@@ -269,7 +282,7 @@ export class OfflinePaymentService {
                 proof.paymentId !== String(payment.id) ||
                 proof.channelId !== String(tx.channelId) ||
                 proof.amount !== payment.amount ||
-                proof.transactionId !== payment.transactionId ||
+                (proof.transactionId ?? '') !== (payment.transactionId ?? '') ||
                 payment.order.state !== 'AwaitingManualPayment' ||
                 payment.metadata?.manualReview?.receivedState !== 'Settled'
             )
@@ -520,6 +533,11 @@ export class OfflinePaymentService {
 function bounded(value: string, length: number, label: string): string {
     const normalized = value?.trim();
     if (!normalized || normalized.length > length) throw new UserInputError(`${label}缺失或过长`);
+    return normalized;
+}
+function optionalBounded(value: string | null | undefined, length: number, label: string): string {
+    const normalized = value?.trim() ?? '';
+    if (normalized.length > length) throw new UserInputError(`${label}过长`);
     return normalized;
 }
 function check<T>(value: T): Exclude<T, { errorCode: unknown }> {

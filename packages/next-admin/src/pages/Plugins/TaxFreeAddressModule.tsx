@@ -192,7 +192,10 @@ export function TaxFreeAddressModule() {
         }
     }
     return (
-        <section className="space-y-5" data-admin-page="tax-free-address">
+        <section
+            className="h-full min-h-0 space-y-5 overflow-y-auto bg-slate-50 p-5 sm:p-8"
+            data-admin-page="tax-free-address"
+        >
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="flex items-center gap-2 text-xl font-semibold">
                     免税地址管理

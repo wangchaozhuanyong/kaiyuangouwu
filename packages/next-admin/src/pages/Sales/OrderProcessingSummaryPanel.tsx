@@ -22,7 +22,10 @@ export function OrderProcessingSummaryPanel({
         );
     const action = summary.nextAction;
     return (
-        <section aria-label="订单处理进度" className="space-y-4 rounded-xl bg-white p-4 shadow-2xs">
+        <section
+            aria-label="订单处理进度"
+            className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+        >
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-sm font-semibold text-slate-900">
@@ -55,21 +58,21 @@ export function OrderProcessingSummaryPanel({
                     ['售后', summary.afterSalesLabel],
                     ['通知', getDigitalNotificationLabel(summary.lines)],
                 ].map(([label, value]) => (
-                    <div key={label} className="rounded-lg bg-slate-50 p-3">
+                    <div key={label} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3">
                         <dt className="text-xs text-slate-500">{label}</dt>
                         <dd className="mt-1 text-sm font-semibold text-slate-900">{value || '结果待核实'}</dd>
                     </div>
                 ))}
             </dl>
-            <p className="text-xs text-slate-500">
-                实际已结算 {formatMoney(summary.settledAmount, currencyCode)} · 退款处理中{' '}
-                {formatMoney(summary.pendingRefundAmount, currencyCode)} · 已成功退款{' '}
-                {formatMoney(summary.refundedAmount, currencyCode)} · 可退{' '}
-                {formatMoney(summary.refundableAmount, currencyCode)}
-            </p>
-            <p className="text-xs text-slate-500">
-                邮件已送出表示发送渠道已接收；买家收件和实际领取需查看对应记录。
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                <p>
+                    实际已结算 {formatMoney(summary.settledAmount, currencyCode)} · 退款处理中{' '}
+                    {formatMoney(summary.pendingRefundAmount, currencyCode)} · 已成功退款{' '}
+                    {formatMoney(summary.refundedAmount, currencyCode)} · 可退{' '}
+                    {formatMoney(summary.refundableAmount, currencyCode)}
+                </p>
+                <p>邮件已送出表示发送渠道已接收；买家收件和实际领取需查看对应记录。</p>
+            </div>
         </section>
     );
 }

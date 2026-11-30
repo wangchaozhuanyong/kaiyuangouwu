@@ -62,17 +62,66 @@ async function view(order: unknown, run: (host: HTMLDivElement) => void | Promis
     }
 }
 describe('protected offline order operations', () => {
-    it('shows actual receipt fields and prevents a confirmation without bank evidence', async () => {
+    it('defaults arrival time to now, drops bank reference inputs, and allows direct confirmation with optional note', async () => {
         await view(pending, async host => {
             expect(host.textContent).toContain('待客服确认实际收款');
-            expect(host.textContent).toContain('实际交易号');
+            expect(host.textContent).not.toContain('实际交易号');
+            expect(host.textContent).not.toContain('到账凭证引用');
             expect(host.textContent).toContain('实际到账时间');
+            expect(host.textContent).toContain('核款说明（选填）');
+            const timeInput = host.querySelector<HTMLInputElement>('input[type="datetime-local"]')!;
+            expect(timeInput.value).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
             await act(async () =>
                 [...host.querySelectorAll('button')]
                     .find(button => button.textContent === '核实到账并确认原付款')
                     ?.click(),
             );
-            expect(host.textContent).toContain('请填写实际交易号');
+            const dialog = host.querySelector<HTMLElement>('[role="dialog"]');
+            expect(dialog).not.toBeNull();
+            expect(dialog?.textContent).toContain('确认实际到账');
+            mocks.mutate.mockResolvedValueOnce({ data: { confirmOfflinePayment: { state: 'Settled' } } });
+            const passwordInput = dialog!.querySelector<HTMLInputElement>('input[type="password"]')!;
+            await act(async () => {
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+                    passwordInput,
+                    'admin-pass',
+                );
+                passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            await act(async () =>
+                [...dialog!.querySelectorAll('button')]
+                    .find(button => button.textContent === '验证并确认')
+                    ?.click(),
+            );
+            expect(mocks.mutate).toHaveBeenCalledTimes(1);
+            const variables = mocks.mutate.mock.calls[0][0].variables.input;
+            expect(variables).toMatchObject({
+                paymentId: 'payment-a',
+                expectedAmount: 1000,
+                note: '',
+            });
+            expect(variables).not.toHaveProperty('transactionId');
+            expect(variables).not.toHaveProperty('evidenceReference');
+            expect(Number.isFinite(Date.parse(variables.receivedAt))).toBe(true);
+        });
+    });
+    it('rejects a manually entered future arrival time', async () => {
+        await view(pending, async host => {
+            const timeInput = host.querySelector<HTMLInputElement>('input[type="datetime-local"]')!;
+            await act(async () => {
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+                    timeInput,
+                    '2099-01-01T10:00',
+                );
+                timeInput.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            await act(async () =>
+                [...host.querySelectorAll('button')]
+                    .find(button => button.textContent === '核实到账并确认原付款')
+                    ?.click(),
+            );
+            expect(host.textContent).toContain('请填写不晚于当前时间的实际到账时间');
+            expect(host.querySelector('[role="dialog"]')).toBeNull();
             expect(mocks.mutate).not.toHaveBeenCalled();
         });
     });

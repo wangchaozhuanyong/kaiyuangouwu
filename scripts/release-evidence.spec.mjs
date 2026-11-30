@@ -2396,3 +2396,64 @@ test('missing-check planning receives the same observed frontend revisions as re
         assert.equal(planning.env[variable], `\${{ inputs.${input} || '' }}`);
     }
 });
+
+test('multi-run evidence discovery tolerates more than 32 distinct valid references across separate runs', async () => {
+    const { fixture, proofs, reference } = referencedCoverageFixture();
+    const shaA = '1'.repeat(40);
+    const shaB = '2'.repeat(40);
+    const baseProof = proofs.get(2);
+    const makeRun = (id, sha, refs) => {
+        proofs.set(id, { ...baseProof, sourceSha: sha, tree: 'source-tree', runId: id, sourceRefs: refs });
+        return {
+            id,
+            head_sha: sha,
+            status: 'completed',
+            conclusion: 'success',
+            event: 'workflow_dispatch',
+            path: '.github/workflows/build_and_test.yml',
+            head_repository: { full_name: 'owner/repo' },
+        };
+    };
+    const refsFor = offset =>
+        Array.from({ length: 20 }, (_, index) => ({
+            ...reference,
+            runId: 100 + offset + index,
+            artifactId: 100 + offset + index,
+        }));
+    const runA = makeRun(10, shaA, refsFor(0));
+    const runB = makeRun(11, shaB, refsFor(20));
+    const baseApi = fixture.api;
+    const baseRuns = baseApi(
+        'repos/owner/repo/actions/workflows/build_and_test.yml/runs?status=completed&per_page=100',
+    ).workflow_runs;
+    fixture.api = endpoint => {
+        if (endpoint.includes('/actions/workflows/build_and_test.yml/'))
+            return { workflow_runs: [runA, runB, ...baseRuns] };
+        if (endpoint.includes('/actions/workflows/')) return { workflow_runs: [] };
+        if (/\/actions\/runs\/1\d{2}$/u.test(endpoint)) {
+            const id = Number(endpoint.split('/').pop());
+            return {
+                id,
+                head_sha: sourceSha,
+                status: 'completed',
+                conclusion: 'success',
+                event: 'workflow_dispatch',
+                path: '.github/workflows/build_and_test.yml',
+                head_repository: { full_name: 'owner/repo' },
+            };
+        }
+        return baseApi(endpoint);
+    };
+    const baseReader = fixture.reader;
+    fixture.reader = {
+        ...baseReader,
+        entries: ref => baseReader.entries(ref === shaA || ref === shaB ? targetSha : ref),
+        text: (ref, filePath) => baseReader.text(ref === shaA || ref === shaB ? targetSha : ref, filePath),
+    };
+    fixture.proofReader = (_repository, id) => {
+        if (id >= 100 && id < 200) throw Object.assign(new Error('404'), { stderr: 'gh: HTTP 404\n' });
+        return proofs.get(id);
+    };
+    const result = await findInputCoverage(fixture);
+    assert.deepEqual(result.missing, []);
+});
