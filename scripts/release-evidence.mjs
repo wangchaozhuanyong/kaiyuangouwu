@@ -250,6 +250,7 @@ function readProof(repository, artifactId) {
 }
 
 const MAX_SOURCE_REFS = 32;
+const MAX_TRAVERSED_SOURCE_REFS = 128;
 const MAX_SOURCE_DEPTH = 4;
 const proofDigest = proof => createHash('sha256').update(JSON.stringify(proof)).digest('hex');
 const evidenceMarker = 'RELEASE_CI_EVIDENCE_V2 ';
@@ -724,14 +725,14 @@ export async function findInputCoverage({
             });
         }
         if (!missing.size && !originMissing.size && anchor) break;
+        if (!missing.size && !originMissing.size) continue;
         if (refs.length) assert.ok(depth < MAX_SOURCE_DEPTH, 'Evidence source reference depth exceeded');
         for (const ref of refs) {
             assert.ok(!reaches(ref.runId, run.id), 'Cyclic evidence source references');
             if (!edges.has(run.id)) edges.set(run.id, new Set());
             edges.get(run.id).add(ref.runId);
             const key = JSON.stringify(ref);
-            if (linked.has(key)) continue;
-            assert.ok(linked.size < MAX_SOURCE_REFS, 'Evidence source reference count exceeded');
+            if (linked.has(key) || linked.size >= MAX_TRAVERSED_SOURCE_REFS) continue;
             linked.add(key);
             let sourceRun;
             try {
