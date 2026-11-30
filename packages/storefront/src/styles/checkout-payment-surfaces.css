@@ -514,78 +514,362 @@
 
 .order-confirmation-page {
     color: var(--text);
-    padding: 24px 14px calc(28px + var(--safe-bottom));
+    padding: 20px 14px calc(28px + var(--safe-bottom));
+    display: grid;
+    gap: 16px;
 }
 
-.order-confirmation-hero,
-.order-confirmation-summary,
-.order-confirmation-actions {
+.order-confirmation-main,
+.order-confirmation-summary {
+    width: 100%;
     max-width: 680px;
     margin: 0 auto;
+    min-width: 0;
+}
+
+.order-confirmation-main {
+    display: grid;
+    gap: 16px;
+    align-content: start;
 }
 
 .order-confirmation-hero {
-    padding: 20px 0 24px;
+    padding: 24px 18px;
+    border-radius: var(--skin-card-radius);
+    background: var(--surface, var(--paper));
+    border: var(--skin-card-outline, 0);
+    box-shadow: var(--skin-card-shadow);
     text-align: center;
 }
 
+.order-confirmation-hero-head {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+}
+
 .order-confirmation-icon {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 12px;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto;
     color: var(--success);
     display: grid;
     place-items: center;
 }
 
-.order-confirmation-hero h1 {
-    margin: 6px 0 12px;
+.order-confirmation-hero-heading {
+    min-width: 0;
+}
+
+.order-confirmation-hero-heading > p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--type-helper-size);
+    line-height: var(--type-helper-leading);
+    font-weight: var(--font-weight-medium);
+}
+
+.order-confirmation-hero-heading > h1 {
+    margin: 4px 0 0;
     font-size: var(--type-page-size);
     line-height: var(--type-page-leading);
     font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
 }
 
-.order-confirmation-hero > p,
-.order-confirmation-hero > span:last-child,
-.order-confirmation-summary dt,
-.order-confirmation-summary > small {
+.order-confirmation-hero-detail {
+    margin: 10px auto 0;
+    max-width: 58ch;
+    color: var(--muted);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+}
+
+.order-confirmation-code-bar {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: var(--skin-control-radius);
+    background: var(--soft);
+    border: 1px solid var(--line-subtle, var(--line));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    text-align: left;
+}
+
+.order-confirmation-code-meta {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.order-confirmation-code-meta > span {
+    color: var(--muted);
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-leading);
+}
+
+.order-confirmation-code-meta > strong {
+    color: var(--text);
+    font-family: var(--font-code);
+    font-size: var(--type-section-size);
+    line-height: var(--type-section-leading);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+}
+
+.order-confirmation-copy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--experience-control-min);
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--skin-control-radius);
+    background: var(--surface, var(--paper));
+    color: var(--accent-ink);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-leading);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.order-confirmation-copy-button:hover {
+    background: var(--interaction-hover);
+}
+
+.order-confirmation-copy-button svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.order-confirmation-steps {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    text-align: left;
+}
+
+.order-confirmation-step {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: var(--skin-control-radius);
+    background: var(--soft);
+    border: 1px solid var(--line-subtle, var(--line));
+}
+
+.order-confirmation-step.is-current {
+    background: var(--selection-soft);
+    border-color: var(--accent);
+}
+
+.order-confirmation-hero.is-pending .order-confirmation-step.is-current {
+    background: var(--warning-bg);
+    border-color: var(--warning-border);
+}
+
+.order-confirmation-step.is-danger {
+    background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+    border-color: color-mix(in srgb, var(--danger) 34%, var(--surface));
+}
+
+.order-confirmation-step-index {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
+    background: var(--surface, var(--paper));
+    color: var(--muted);
+    font-family: var(--font-numeric);
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-leading);
+    font-weight: var(--font-weight-bold);
+}
+
+.order-confirmation-step-index svg {
+    width: 14px;
+    height: 14px;
+}
+
+.order-confirmation-step.is-done .order-confirmation-step-index {
+    background: color-mix(in srgb, var(--success) 14%, var(--surface));
+    color: var(--success);
+}
+
+.order-confirmation-step.is-current .order-confirmation-step-index {
+    background: var(--accent);
+    color: var(--accent-foreground);
+}
+
+.order-confirmation-hero.is-pending .order-confirmation-step.is-current .order-confirmation-step-index {
+    background: color-mix(in srgb, var(--warning) 16%, var(--surface));
+    color: var(--warning);
+}
+
+.order-confirmation-step.is-danger .order-confirmation-step-index {
+    background: color-mix(in srgb, var(--danger) 16%, var(--surface));
+    color: var(--danger);
+}
+
+.order-confirmation-step strong {
+    display: block;
+    color: var(--text);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-leading);
+    font-weight: var(--font-weight-semibold);
+}
+
+.order-confirmation-step small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-leading);
+}
+
+.order-confirmation-page .digital-delivery-panel {
+    margin-top: 0;
+}
+
+.order-confirmation-summary {
+    padding: 20px 18px;
+    border-radius: var(--skin-card-radius);
+    background: var(--surface, var(--paper));
+    border: var(--skin-card-outline, 0);
+    box-shadow: var(--skin-card-shadow);
+}
+
+.order-confirmation-summary-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.order-confirmation-summary-header h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--type-section-size);
+    line-height: var(--type-section-leading);
+    font-weight: var(--font-weight-semibold);
+}
+
+.order-confirmation-summary-header span {
+    color: var(--muted);
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-leading);
+}
+
+.order-confirmation-items {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: var(--skin-control-radius);
+    background: var(--soft);
+    display: grid;
+    gap: 10px;
+}
+
+.order-confirmation-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--type-helper-size);
+    line-height: var(--type-helper-leading);
+}
+
+.order-confirmation-item span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text);
+}
+
+.order-confirmation-item small {
+    color: var(--muted);
+    white-space: nowrap;
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-leading);
+}
+
+.order-confirmation-item b {
+    white-space: nowrap;
+    color: var(--text);
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-medium);
+}
+
+.order-confirmation-facts {
+    margin: 0;
+}
+
+.order-confirmation-facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 6px 0;
+}
+
+.order-confirmation-facts dt {
+    flex: 0 0 auto;
     color: var(--muted);
     font-size: var(--type-helper-size);
     line-height: var(--type-helper-leading);
 }
 
-.order-confirmation-summary {
-    padding: 18px;
-    border-radius: var(--radius-md);
-    background: var(--paper);
-    border: var(--skin-card-outline, 0);
-}
-
-.order-confirmation-summary dl > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 8px 0;
-}
-
-.order-confirmation-summary dd {
+.order-confirmation-facts dd {
+    margin: 0;
     min-width: 0;
     overflow-wrap: anywhere;
     text-align: right;
+    color: var(--text);
+    font-size: var(--type-helper-size);
+    line-height: var(--type-helper-leading);
     font-weight: var(--font-weight-semibold);
+}
+
+.order-confirmation-facts .order-confirmation-total {
+    margin-top: 8px;
+    padding-top: 12px;
+}
+
+.order-confirmation-facts .order-confirmation-total dd {
+    color: var(--price-ink, var(--accent-ink));
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--type-section-size);
+    line-height: var(--type-section-leading);
+    font-weight: var(--font-weight-bold);
 }
 
 .order-confirmation-summary > small {
     display: block;
-    margin-top: 12px;
-    padding-top: 12px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: var(--skin-control-radius);
+    background: var(--soft);
+    color: var(--muted);
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-leading);
 }
 
 .order-confirmation-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    padding-top: 20px;
 }
 
 .order-confirmation-actions button:is(.primary-action, .secondary-action) {
@@ -595,7 +879,7 @@
     justify-content: center;
     gap: 8px;
     min-height: 48px;
-    padding: 10px 16px;
+    padding: 10px 18px;
     border-radius: var(--skin-control-radius);
     font-size: var(--type-action-size);
     line-height: var(--type-action-leading);

@@ -167,7 +167,10 @@ export function NewsBlogModule() {
     const pageNumber = Math.max(1, Number(params.get('page')) || 1);
     const totalItems = query.data?.newsBlogArticleList.totalItems ?? 0;
     return (
-        <section className="space-y-5" data-admin-page="news-blog">
+        <section
+            className="h-full min-h-0 space-y-5 overflow-y-auto bg-slate-50 p-5 sm:p-8"
+            data-admin-page="news-blog"
+        >
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-xl font-semibold">

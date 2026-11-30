@@ -94,8 +94,8 @@ export function ProfitReportModule() {
         (summary?.missingChargebackOrderCount ?? 0) > 0;
 
     return (
-        <div className="min-h-full bg-slate-50">
-            <header className="border-b border-slate-200 bg-white px-5 py-5 shadow-xs sm:px-8">
+        <div className="flex h-full flex-col bg-slate-50">
+            <header className="shrink-0 border-b border-slate-200 bg-white px-5 py-5 shadow-xs sm:px-8">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export function ProfitReportModule() {
                 </div>
             </header>
 
-            <main className="space-y-5 p-4 sm:p-6 lg:p-8">
+            <main className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6 lg:p-8">
                 {platformContext && (
                     <section className="rounded-xl border border-blue-200 bg-white p-4">
                         <AdminField label="查看店铺">

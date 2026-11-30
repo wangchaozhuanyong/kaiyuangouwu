@@ -57,9 +57,9 @@ export const offlineAdminSchema = gql`
     input ConfirmOfflinePaymentInput {
         paymentId: ID!
         expectedAmount: Money!
-        transactionId: String!
-        evidenceReference: String!
-        receivedAt: DateTime!
+        transactionId: String
+        evidenceReference: String
+        receivedAt: DateTime
         idempotencyKey: String!
         note: String
     }

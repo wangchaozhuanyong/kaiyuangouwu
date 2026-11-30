@@ -214,7 +214,7 @@ export function ReviewsModule() {
                 </div>
             </header>
             <section
-                className="border-b border-slate-200 bg-white px-5 py-2 sm:px-8"
+                className="shrink-0 border-b border-slate-200 bg-white px-5 py-2 sm:px-8"
                 aria-label="客户端评价设置"
             >
                 <div className="flex flex-wrap items-center justify-between gap-3">

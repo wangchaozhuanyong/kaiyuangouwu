@@ -194,3 +194,15 @@ it('the store report sends no cross-store override and offers no store selector'
     expect(requests[0]).not.toHaveProperty('targetChannelId');
     expect(host.querySelector('select')).toBeNull();
 });
+
+it('keeps an explicit scrollable main pane inside the fixed-height shell container', async () => {
+    await render();
+    const wrapper = host.firstElementChild;
+    const main = host.querySelector('main');
+    expect(wrapper?.className).toContain('flex');
+    expect(wrapper?.className).toContain('h-full');
+    expect(wrapper?.className).toContain('flex-col');
+    expect(main?.className).toContain('min-h-0');
+    expect(main?.className).toContain('flex-1');
+    expect(main?.className).toContain('overflow-y-auto');
+});

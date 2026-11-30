@@ -296,4 +296,99 @@ describe('order confirmation access', () => {
             client.clear();
         }
     });
+
+    it('renders the structured awaiting-manual confirmation layout with inline code copy, 3-step progress, and summary items', async () => {
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        const originalClipboard = navigator.clipboard;
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText },
+        });
+        const awaitingOrder: Order = {
+            ...order,
+            code: 'MANUAL-ORDER-888',
+            state: 'AwaitingManualPayment',
+            totalQuantity: 2,
+            subTotalWithTax: 14500,
+            totalWithTax: 14500,
+            currencyCode: 'CNY',
+            lines: [
+                {
+                    id: 'line-1',
+                    quantity: 2,
+                    unitPriceWithTax: 7250,
+                    linePriceWithTax: 14500,
+                    proratedUnitPriceWithTax: 7250,
+                    productVariant: {
+                        id: 'variant-1',
+                        name: '数字会员卡',
+                        sku: 'VIP-1',
+                        priceWithTax: 7250,
+                        currencyCode: 'CNY',
+                        featuredAsset: null,
+                        product: { id: 'product-1', name: '数字会员卡', featuredAsset: null },
+                        customFields: { fulfillmentType: 'digital' },
+                    },
+                    customFields: { fulfillmentTypeSnapshot: 'digital' },
+                },
+            ],
+        };
+        const baseQueryKey = storefrontQueryKeys.orderByCode(
+            storefrontQueryKeys.market(market),
+            'zh_Hans',
+            awaitingOrder.code,
+        );
+        client.setQueryData([...baseQueryKey, 'manual-token'], awaitingOrder);
+        const host = document.createElement('div');
+        const root = createRoot(host);
+        try {
+            act(() => {
+                root.render(
+                    <QueryClientProvider client={client}>
+                        <OrderConfirmationPage
+                            api={
+                                {
+                                    orderByConfirmationToken: vi.fn().mockResolvedValue(awaitingOrder),
+                                } as unknown as ShopApi
+                            }
+                            code={awaitingOrder.code}
+                            confirmationToken="manual-token"
+                            customer={null}
+                            market={market}
+                            locale="zh-CN"
+                            language="zh"
+                        />
+                    </QueryClientProvider>,
+                );
+            });
+            await act(async () => {
+                await vi.waitFor(() =>
+                    expect(host.querySelector('.order-confirmation-hero.is-pending')).not.toBeNull(),
+                );
+            });
+            expect(host.querySelector('.order-confirmation-hero.is-pending')).not.toBeNull();
+            expect(host.querySelectorAll('.order-confirmation-step')).toHaveLength(3);
+            expect(host.querySelector('.order-confirmation-summary')).not.toBeNull();
+            expect(host.textContent).toContain('数字会员卡');
+            expect(host.textContent).toContain('共 2 件');
+            expect(host.textContent).not.toContain('支付成功');
+
+            const copyButton = host.querySelector<HTMLButtonElement>('.order-confirmation-copy-button');
+            expect(copyButton).not.toBeNull();
+            await act(async () => {
+                copyButton?.click();
+                await Promise.resolve();
+            });
+            expect(writeText).toHaveBeenCalledWith('MANUAL-ORDER-888');
+            expect(copyButton?.textContent).toContain('订单号已复制');
+        } finally {
+            Object.defineProperty(navigator, 'clipboard', {
+                configurable: true,
+                value: originalClipboard,
+            });
+            act(() => root.unmount());
+            client.clear();
+        }
+    });
 });

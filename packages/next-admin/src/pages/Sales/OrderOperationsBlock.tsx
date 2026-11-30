@@ -235,7 +235,7 @@ export function OrderOperationsBlock({ context }: { context: NextAdminPageBlockC
             {notice && <Notice tone={noticeTone} message={notice} />}
             {error && !action && <Notice tone="error" message={error} />}
             <section className={sectionClass}>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
                     <Heading
                         icon={<CreditCard className="h-4 w-4 text-blue-600" />}
                         title="支付与退款"
@@ -457,19 +457,21 @@ export function PaymentCard({
         canCancel && payment.state !== 'Settled' && payment.nextStates.includes('Cancelled');
     const simulated = isTestOrder || isSimulatedPayment(payment.method);
     return (
-        <article className="grid min-w-0 gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                    <strong className="break-words text-sm">
-                        {getPaymentMethodLabel(payment.method, methodName)}
-                    </strong>
-                    <small className="ml-2 rounded bg-slate-100 px-2 py-0.5 text-[10px]">
-                        {getPaymentStateLabel(payment.state)}
-                    </small>
+        <article className="min-w-0 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <strong className="break-words text-sm text-slate-900">
+                            {getPaymentMethodLabel(payment.method, methodName)}
+                        </strong>
+                        <small className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                            {getPaymentStateLabel(payment.state)}
+                        </small>
+                    </div>
                     <span className="mt-1 block text-[11px] text-slate-500">
                         付款时间：{formatDateTime(payment.createdAt)}
                     </span>
-                    <details className="mt-1 text-[11px] text-slate-500">
+                    <details className="mt-1.5 text-[11px] text-slate-500">
                         <summary className="w-fit cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-blue-500">
                             交易详情
                         </summary>
@@ -490,12 +492,36 @@ export function PaymentCard({
                         </span>
                     )}
                 </div>
-                <b className="shrink-0 whitespace-nowrap text-sm tabular-nums">
-                    {formatMoney(payment.amount, currencyCode)}
-                </b>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                    <b className="whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-slate-900">
+                        {formatMoney(payment.amount, currencyCode)}
+                    </b>
+                    {canOperate && payment.nextStates.length > 0 && (
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                            {payment.state === 'Authorized' && payment.nextStates.includes('Settled') && (
+                                <AdminButton
+                                    type="button"
+                                    onClick={() => onAction({ kind: 'settle-payment', payment })}
+                                    className={successButton}
+                                >
+                                    结算支付
+                                </AdminButton>
+                            )}
+                            {canCancelPayment && (
+                                <AdminButton
+                                    type="button"
+                                    onClick={() => onAction({ kind: 'cancel-payment', payment })}
+                                    className={secondaryButton}
+                                >
+                                    取消支付授权
+                                </AdminButton>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
             {payment.refunds.length > 0 && (
-                <div className="order-last space-y-2 border-t border-slate-200 pt-3 sm:col-span-2">
+                <div className="space-y-2 border-t border-slate-200 pt-3">
                     {payment.refunds.map(refund => (
                         <div
                             key={refund.id}
@@ -561,28 +587,6 @@ export function PaymentCard({
                             </span>
                         </div>
                     ))}
-                </div>
-            )}
-            {canOperate && payment.nextStates.length > 0 && (
-                <div className="flex flex-wrap items-start justify-end gap-2 sm:self-start">
-                    {payment.state === 'Authorized' && payment.nextStates.includes('Settled') && (
-                        <AdminButton
-                            type="button"
-                            onClick={() => onAction({ kind: 'settle-payment', payment })}
-                            className={successButton}
-                        >
-                            结算支付
-                        </AdminButton>
-                    )}
-                    {canCancelPayment && (
-                        <AdminButton
-                            type="button"
-                            onClick={() => onAction({ kind: 'cancel-payment', payment })}
-                            className={secondaryButton}
-                        >
-                            取消支付授权
-                        </AdminButton>
-                    )}
                 </div>
             )}
         </article>
@@ -811,7 +815,7 @@ function State({
         </div>
     );
 }
-const sectionClass = 'min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs';
+const sectionClass = 'min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5';
 const labelClass = 'block text-xs font-bold text-slate-700';
 const inputClass = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal';
 const primaryButton =

@@ -7,8 +7,8 @@ export interface OfflinePaymentReceipt {
     paymentId: string;
     amount: number;
     currencyCode: string;
-    transactionId: string;
-    evidenceReference: string;
+    transactionId?: string;
+    evidenceReference?: string;
     receivedAt: number;
     verifiedBy: string;
     idempotencyKey: string;
@@ -40,8 +40,8 @@ export function verifyOfflinePaymentProof(value: unknown): OfflinePaymentReceipt
             !receipt.orderId ||
             !receipt.paymentId ||
             !receipt.verifiedBy ||
-            !receipt.transactionId ||
-            !receipt.evidenceReference ||
+            (receipt.transactionId !== undefined && typeof receipt.transactionId !== 'string') ||
+            (receipt.evidenceReference !== undefined && typeof receipt.evidenceReference !== 'string') ||
             !receipt.idempotencyKey ||
             !Number.isSafeInteger(receipt.amount) ||
             receipt.amount < 0 ||

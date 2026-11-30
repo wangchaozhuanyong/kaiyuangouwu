@@ -346,3 +346,31 @@ describe('existing physical package recovery', () => {
         },
     );
 });
+
+describe('order detail layout balance', () => {
+    it('renders full-width payment operations and sticky order context for digital orders', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const root = createRoot(host);
+        try {
+            await act(async () =>
+                root.render(
+                    <MemoryRouter initialEntries={['/sales/orders/order-1']}>
+                        <Routes>
+                            <Route path="/sales/orders/:id" element={<OrderEditor />} />
+                        </Routes>
+                    </MemoryRouter>,
+                ),
+            );
+            const paymentOps = host.querySelector('#order-payment-operations');
+            const aside = host.querySelector('aside');
+            expect(paymentOps?.parentElement?.className).not.toContain('lg:grid-cols-2');
+            expect(aside?.className).toContain('xl:sticky');
+            expect(aside?.textContent).toContain('订单归属与环境');
+            expect(aside?.textContent).toContain('数字虚拟交付');
+        } finally {
+            await act(async () => root.unmount());
+            host.remove();
+        }
+    });
+});

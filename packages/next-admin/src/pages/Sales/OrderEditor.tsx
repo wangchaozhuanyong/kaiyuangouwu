@@ -1063,7 +1063,7 @@ export function OrderEditor() {
             </header>
 
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6">
-                <div className="mx-auto w-full max-w-[1536px] space-y-4">
+                <div className="mx-auto w-full max-w-[1536px] space-y-5">
                     <OrderProcessingSummaryPanel
                         summary={order.processingSummary}
                         currencyCode={order.currencyCode}
@@ -1103,8 +1103,8 @@ export function OrderEditor() {
                         </div>
                     )}
 
-                    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-                        <div className="min-w-0 space-y-4">
+                    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+                        <div className="min-w-0 space-y-5">
                             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
                                 <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
                                     <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
@@ -1242,16 +1242,21 @@ export function OrderEditor() {
                             {digitalLines.length > 0 && (
                                 <section
                                     aria-label="数字商品交付"
-                                    className="space-y-3 rounded-xl bg-white p-4 shadow-2xs"
+                                    className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
                                 >
-                                    <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                                        <Mail className="h-4 w-4 text-blue-600" />
-                                        数字商品交付
-                                        <FeatureHelpButton
-                                            topic="sales.manual-digital-delivery"
-                                            title="数字商品交付"
-                                        />
-                                    </h2>
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                                            <Mail className="h-4 w-4 text-blue-600" />
+                                            数字商品交付
+                                            <FeatureHelpButton
+                                                topic="sales.manual-digital-delivery"
+                                                title="数字商品交付"
+                                            />
+                                        </h2>
+                                        <span className="text-xs text-slate-500">
+                                            {digitalLines.length} 项虚拟商品
+                                        </span>
+                                    </div>
                                     <p className="text-xs text-slate-500">
                                         按商品分别准备成品、分配卡密或发布文件；本区不创建运单和物流费用。
                                     </p>
@@ -1319,283 +1324,274 @@ export function OrderEditor() {
                                     )}
                                 </section>
                             )}
-                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                                {hasPhysicalProducts && (
-                                    <section
-                                        id="physical-order-delivery"
-                                        aria-label="实物商品发货"
-                                        className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
-                                    >
-                                        <div className="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3">
-                                            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                                                <Truck className="h-4 w-4 text-blue-600" />
-                                                实物商品发货与物流
-                                                <FeatureHelpButton
-                                                    topic="sales.fulfillment"
-                                                    title="履约与物流"
-                                                />
-                                            </h2>
-                                            {(order.processingSummary?.remainingPhysicalQuantity ?? 0) > 0 ? (
-                                                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
-                                                    {order.processingSummary?.remainingPhysicalQuantity}{' '}
-                                                    件待发
-                                                </span>
-                                            ) : physicalFulfillments.length > 0 ? (
-                                                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                                                    {order.processingSummary?.fulfillmentLabel ||
-                                                        '结果待核实'}
-                                                </span>
-                                            ) : null}
-                                        </div>
-                                        <div className="mt-3 flex-1 space-y-2">
-                                            {physicalFulfillments.length === 0 ? (
-                                                <div className="flex h-24 items-center justify-center rounded-lg bg-slate-50 text-xs text-slate-400">
-                                                    当前没有履约记录
-                                                </div>
-                                            ) : (
-                                                physicalFulfillments.map(fulfillment => (
-                                                    <div
-                                                        key={fulfillment.id}
-                                                        id={`physical-fulfillment-${fulfillment.id}`}
-                                                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3"
-                                                    >
-                                                        <div className="min-w-0">
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="font-mono text-xs font-semibold text-slate-900">
-                                                                    #{fulfillment.id}
-                                                                </span>
-                                                                <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
-                                                                    {getFulfillmentStateLabel(
-                                                                        fulfillment.state,
-                                                                    )}
-                                                                </span>
-                                                            </div>
-                                                            <div className="mt-1 text-[11px] text-slate-600">
-                                                                <span>
-                                                                    {fulfillment.method ||
-                                                                        fulfillment.handlerCode}
-                                                                </span>
-                                                                <span className="mx-1 text-slate-300">·</span>
-                                                                <span className="font-mono text-slate-500">
-                                                                    {fulfillment.trackingCode || '无物流单号'}
-                                                                </span>
-                                                            </div>
-                                                            {fulfillment.deliveryEvidence && (
-                                                                <div
-                                                                    className={`mt-2 rounded-md px-2 py-1.5 text-[10px] leading-4 ${
-                                                                        fulfillment.deliveryEvidence
-                                                                            .status === 'EXCEPTION'
-                                                                            ? 'bg-rose-50 text-rose-700'
-                                                                            : fulfillment.deliveryEvidence
-                                                                                    .overdue
-                                                                              ? 'bg-amber-50 text-amber-700'
-                                                                              : 'bg-white text-slate-500'
-                                                                    }`}
-                                                                >
-                                                                    {fulfillment.deliveryEvidence.status ===
-                                                                    'EXCEPTION'
-                                                                        ? `配送异常：${fulfillment.deliveryEvidence.exceptionReason ?? '待处理'}`
-                                                                        : fulfillment.deliveryEvidence
-                                                                                .status === 'DELIVERED'
-                                                                          ? `送达凭证：${fulfillment.deliveryEvidence.proofReference ?? '-'}`
-                                                                          : fulfillment.deliveryEvidence
-                                                                                  .overdue
-                                                                            ? '配送已超过跟进时限'
-                                                                            : `运输中${fulfillment.deliveryEvidence.nextActionDueAt ? ` · ${formatDateTime(fulfillment.deliveryEvidence.nextActionDueAt)} 前跟进` : ''}`}
-                                                                </div>
-                                                            )}
-                                                            {fulfillment.deliveryEvidence?.events
-                                                                .slice(-2)
-                                                                .reverse()
-                                                                .map(event => (
-                                                                    <div
-                                                                        key={event.id}
-                                                                        className="mt-1 text-[10px] leading-4 text-slate-500"
-                                                                    >
-                                                                        {formatDateTime(event.createdAt)} ·{' '}
-                                                                        {event.actorLabel} · {event.note}
-                                                                    </div>
-                                                                ))}
+                            {hasPhysicalProducts && (
+                                <section
+                                    id="physical-order-delivery"
+                                    aria-label="实物商品发货"
+                                    className="flex min-w-0 scroll-mt-4 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+                                >
+                                    <div className="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3">
+                                        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                                            <Truck className="h-4 w-4 text-blue-600" />
+                                            实物商品发货与物流
+                                            <FeatureHelpButton topic="sales.fulfillment" title="履约与物流" />
+                                        </h2>
+                                        {(order.processingSummary?.remainingPhysicalQuantity ?? 0) > 0 ? (
+                                            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                                                {order.processingSummary?.remainingPhysicalQuantity} 件待发
+                                            </span>
+                                        ) : physicalFulfillments.length > 0 ? (
+                                            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                                {order.processingSummary?.fulfillmentLabel || '结果待核实'}
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                    <div className="mt-3 flex-1 space-y-2">
+                                        {physicalFulfillments.length === 0 ? (
+                                            <div className="flex h-24 items-center justify-center rounded-lg bg-slate-50 text-xs text-slate-400">
+                                                当前没有履约记录
+                                            </div>
+                                        ) : (
+                                            physicalFulfillments.map(fulfillment => (
+                                                <div
+                                                    key={fulfillment.id}
+                                                    id={`physical-fulfillment-${fulfillment.id}`}
+                                                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="font-mono text-xs font-semibold text-slate-900">
+                                                                #{fulfillment.id}
+                                                            </span>
+                                                            <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                                                                {getFulfillmentStateLabel(fulfillment.state)}
+                                                            </span>
                                                         </div>
-                                                        {canUpdateOrder &&
-                                                            ['Created', 'Pending'].includes(
-                                                                fulfillment.state,
-                                                            ) &&
-                                                            fulfillment.nextStates.includes('Shipped') && (
+                                                        <div className="mt-1 text-[11px] text-slate-600">
+                                                            <span>
+                                                                {fulfillment.method ||
+                                                                    fulfillment.handlerCode}
+                                                            </span>
+                                                            <span className="mx-1 text-slate-300">·</span>
+                                                            <span className="font-mono text-slate-500">
+                                                                {fulfillment.trackingCode || '无物流单号'}
+                                                            </span>
+                                                        </div>
+                                                        {fulfillment.deliveryEvidence && (
+                                                            <div
+                                                                className={`mt-2 rounded-md px-2 py-1.5 text-[10px] leading-4 ${
+                                                                    fulfillment.deliveryEvidence.status ===
+                                                                    'EXCEPTION'
+                                                                        ? 'bg-rose-50 text-rose-700'
+                                                                        : fulfillment.deliveryEvidence.overdue
+                                                                          ? 'bg-amber-50 text-amber-700'
+                                                                          : 'bg-white text-slate-500'
+                                                                }`}
+                                                            >
+                                                                {fulfillment.deliveryEvidence.status ===
+                                                                'EXCEPTION'
+                                                                    ? `配送异常：${fulfillment.deliveryEvidence.exceptionReason ?? '待处理'}`
+                                                                    : fulfillment.deliveryEvidence.status ===
+                                                                        'DELIVERED'
+                                                                      ? `送达凭证：${fulfillment.deliveryEvidence.proofReference ?? '-'}`
+                                                                      : fulfillment.deliveryEvidence.overdue
+                                                                        ? '配送已超过跟进时限'
+                                                                        : `运输中${fulfillment.deliveryEvidence.nextActionDueAt ? ` · ${formatDateTime(fulfillment.deliveryEvidence.nextActionDueAt)} 前跟进` : ''}`}
+                                                            </div>
+                                                        )}
+                                                        {fulfillment.deliveryEvidence?.events
+                                                            .slice(-2)
+                                                            .reverse()
+                                                            .map(event => (
+                                                                <div
+                                                                    key={event.id}
+                                                                    className="mt-1 text-[10px] leading-4 text-slate-500"
+                                                                >
+                                                                    {formatDateTime(event.createdAt)} ·{' '}
+                                                                    {event.actorLabel} · {event.note}
+                                                                </div>
+                                                            ))}
+                                                    </div>
+                                                    {canUpdateOrder &&
+                                                        ['Created', 'Pending'].includes(fulfillment.state) &&
+                                                        fulfillment.nextStates.includes('Shipped') && (
+                                                            <AdminButton
+                                                                type="button"
+                                                                disabled={processingBusy}
+                                                                title="核实并补充本包裹物流资料后发出"
+                                                                onClick={() =>
+                                                                    openDeliveryAction(fulfillment, 'SHIP')
+                                                                }
+                                                                className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700"
+                                                            >
+                                                                发出已有包裹
+                                                            </AdminButton>
+                                                        )}
+                                                    {canUpdateOrder && fulfillment.state === 'Shipped' && (
+                                                        <div className="flex flex-wrap justify-end gap-1.5">
+                                                            {fulfillment.deliveryEvidence?.status !==
+                                                                'EXCEPTION' && (
                                                                 <AdminButton
                                                                     type="button"
-                                                                    disabled={processingBusy}
-                                                                    title="核实并补充本包裹物流资料后发出"
                                                                     onClick={() =>
                                                                         openDeliveryAction(
                                                                             fulfillment,
-                                                                            'SHIP',
+                                                                            'EXCEPTION',
                                                                         )
                                                                     }
-                                                                    className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700"
+                                                                    disabled={updatingDelivery}
+                                                                    className="rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                                                                 >
-                                                                    发出已有包裹
+                                                                    登记异常
                                                                 </AdminButton>
                                                             )}
-                                                        {canUpdateOrder &&
-                                                            fulfillment.state === 'Shipped' && (
-                                                                <div className="flex flex-wrap justify-end gap-1.5">
-                                                                    {fulfillment.deliveryEvidence?.status !==
-                                                                        'EXCEPTION' && (
-                                                                        <AdminButton
-                                                                            type="button"
-                                                                            onClick={() =>
-                                                                                openDeliveryAction(
-                                                                                    fulfillment,
-                                                                                    'EXCEPTION',
-                                                                                )
-                                                                            }
-                                                                            disabled={updatingDelivery}
-                                                                            className="rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-                                                                        >
-                                                                            登记异常
-                                                                        </AdminButton>
-                                                                    )}
-                                                                    {fulfillment.deliveryEvidence?.status ===
-                                                                        'EXCEPTION' && (
-                                                                        <AdminButton
-                                                                            type="button"
-                                                                            onClick={() =>
-                                                                                openDeliveryAction(
-                                                                                    fulfillment,
-                                                                                    'IN_TRANSIT',
-                                                                                )
-                                                                            }
-                                                                            disabled={updatingDelivery}
-                                                                            className="rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
-                                                                        >
-                                                                            重新发运
-                                                                        </AdminButton>
-                                                                    )}
-                                                                    <AdminButton
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                            openDeliveryAction(
-                                                                                fulfillment,
-                                                                                'DELIVERED',
-                                                                            )
-                                                                        }
-                                                                        disabled={updatingDelivery}
-                                                                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-emerald-700 disabled:opacity-50"
-                                                                    >
-                                                                        <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />
-                                                                        确认送达
-                                                                    </AdminButton>
-                                                                </div>
+                                                            {fulfillment.deliveryEvidence?.status ===
+                                                                'EXCEPTION' && (
+                                                                <AdminButton
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        openDeliveryAction(
+                                                                            fulfillment,
+                                                                            'IN_TRANSIT',
+                                                                        )
+                                                                    }
+                                                                    disabled={updatingDelivery}
+                                                                    className="rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
+                                                                >
+                                                                    重新发运
+                                                                </AdminButton>
                                                             )}
-                                                    </div>
-                                                ))
-                                            )}
-                                        </div>
-                                    </section>
-                                )}
-
-                                <div id="order-payment-operations">
-                                    <NextAdminPageBlocks
-                                        pageId="order-detail"
-                                        entity={order as unknown as Record<string, unknown>}
-                                        fallback={
-                                            <section className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-                                                <div className="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3">
-                                                    <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                                                        <CreditCard className="h-4 w-4 text-blue-600" />
-                                                        支付与退款
-                                                        <FeatureHelpButton
-                                                            topic="sales.payment"
-                                                            title="支付与退款"
-                                                        />
-                                                    </h2>
-                                                    {(order.payments ?? []).length > 0 && (
-                                                        <span className="text-[11px] font-medium text-slate-500">
-                                                            {order.payments?.length} 笔记录
-                                                        </span>
+                                                            <AdminButton
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openDeliveryAction(
+                                                                        fulfillment,
+                                                                        'DELIVERED',
+                                                                    )
+                                                                }
+                                                                disabled={updatingDelivery}
+                                                                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-emerald-700 disabled:opacity-50"
+                                                            >
+                                                                <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />
+                                                                确认送达
+                                                            </AdminButton>
+                                                        </div>
                                                     )}
                                                 </div>
-                                                <div className="mt-3 flex-1 space-y-2.5">
-                                                    {(order.payments ?? []).length === 0 ? (
-                                                        <div className="flex h-24 items-center justify-center rounded-lg bg-slate-50 text-xs text-slate-400">
-                                                            当前没有支付记录
-                                                        </div>
-                                                    ) : (
-                                                        order.payments?.map(payment => (
-                                                            <div
-                                                                key={payment.id}
-                                                                className="rounded-lg border border-slate-200 bg-slate-50 p-3"
-                                                            >
-                                                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                                                    <div className="flex items-center gap-2">
-                                                                        <span className="text-xs font-semibold text-slate-900">
-                                                                            {getPaymentMethodLabel(
-                                                                                payment.method,
-                                                                            )}
-                                                                        </span>
-                                                                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                                                                            {getPaymentStateLabel(
-                                                                                payment.state,
-                                                                            )}
-                                                                        </span>
-                                                                    </div>
-                                                                    <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">
-                                                                        {formatMoney(
-                                                                            payment.amount,
-                                                                            order.currencyCode,
+                                            ))
+                                        )}
+                                    </div>
+                                </section>
+                            )}
+
+                            <div id="order-payment-operations" className="min-w-0 scroll-mt-4">
+                                <NextAdminPageBlocks
+                                    pageId="order-detail"
+                                    entity={order as unknown as Record<string, unknown>}
+                                    fallback={
+                                        <section className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5">
+                                            <div className="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3">
+                                                <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                                                    <CreditCard className="h-4 w-4 text-blue-600" />
+                                                    支付与退款
+                                                    <FeatureHelpButton
+                                                        topic="sales.payment"
+                                                        title="支付与退款"
+                                                    />
+                                                </h2>
+                                                {(order.payments ?? []).length > 0 && (
+                                                    <span className="text-[11px] font-medium text-slate-500">
+                                                        {order.payments?.length} 笔记录
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="mt-3 flex-1 space-y-2.5">
+                                                {(order.payments ?? []).length === 0 ? (
+                                                    <div className="flex h-24 items-center justify-center rounded-lg bg-slate-50 text-xs text-slate-400">
+                                                        当前没有支付记录
+                                                    </div>
+                                                ) : (
+                                                    order.payments?.map(payment => (
+                                                        <div
+                                                            key={payment.id}
+                                                            className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+                                                        >
+                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="text-xs font-semibold text-slate-900">
+                                                                        {getPaymentMethodLabel(
+                                                                            payment.method,
                                                                         )}
                                                                     </span>
+                                                                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                                                                        {getPaymentStateLabel(payment.state)}
+                                                                    </span>
                                                                 </div>
-                                                                <div className="mt-1 font-mono text-[10px] text-slate-400">
-                                                                    流水号：
-                                                                    {payment.transactionId || '后端未返回'}
-                                                                </div>
-                                                                {payment.refunds.length > 0 && (
-                                                                    <div className="mt-2.5 space-y-1.5 border-t border-slate-200 pt-2">
-                                                                        {payment.refunds.map(refund => (
-                                                                            <div
-                                                                                key={refund.id}
-                                                                                className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700"
-                                                                            >
-                                                                                <span className="truncate">
-                                                                                    退款 #{refund.id} ·{' '}
-                                                                                    {getRefundStateLabel(
-                                                                                        refund.state,
-                                                                                    )}{' '}
-                                                                                    ·{' '}
-                                                                                    {refund.reason ||
-                                                                                        '未填写原因'}
-                                                                                </span>
-                                                                                <strong className="font-mono shrink-0">
-                                                                                    {formatMoney(
-                                                                                        refund.total,
-                                                                                        order.currencyCode,
-                                                                                    )}
-                                                                                </strong>
-                                                                            </div>
-                                                                        ))}
-                                                                    </div>
-                                                                )}
+                                                                <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">
+                                                                    {formatMoney(
+                                                                        payment.amount,
+                                                                        order.currencyCode,
+                                                                    )}
+                                                                </span>
                                                             </div>
-                                                        ))
-                                                    )}
-                                                </div>
-                                            </section>
-                                        }
-                                    />
-                                </div>
+                                                            <div className="mt-1 font-mono text-[10px] text-slate-400">
+                                                                流水号：
+                                                                {payment.transactionId || '后端未返回'}
+                                                            </div>
+                                                            {payment.refunds.length > 0 && (
+                                                                <div className="mt-2.5 space-y-1.5 border-t border-slate-200 pt-2">
+                                                                    {payment.refunds.map(refund => (
+                                                                        <div
+                                                                            key={refund.id}
+                                                                            className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700"
+                                                                        >
+                                                                            <span className="truncate">
+                                                                                退款 #{refund.id} ·{' '}
+                                                                                {getRefundStateLabel(
+                                                                                    refund.state,
+                                                                                )}{' '}
+                                                                                ·{' '}
+                                                                                {refund.reason ||
+                                                                                    '未填写原因'}
+                                                                            </span>
+                                                                            <strong className="font-mono shrink-0">
+                                                                                {formatMoney(
+                                                                                    refund.total,
+                                                                                    order.currencyCode,
+                                                                                )}
+                                                                            </strong>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </div>
+                                        </section>
+                                    }
+                                />
                             </div>
 
-                            <div
-                                className="grid items-start gap-4 lg:grid-cols-2"
-                                aria-label="订单补充资料与费用"
-                            >
-                                {orderCustomFieldDefinitions.length > 0 && (
-                                    <details className="min-w-0 rounded-xl bg-white p-4 [&_textarea]:h-14 [&_textarea]:min-h-14 [&_textarea]:resize-y">
-                                        <summary className="mb-3 cursor-pointer text-sm font-semibold text-slate-700">
-                                            订单补充资料
-                                        </summary>
+                            {order.orderPlacedAt && (
+                                <OrderProfitExpensePanel
+                                    orderId={order.id}
+                                    targetChannelId={order.salesChannel?.id}
+                                    currencyCode={order.currencyCode}
+                                    canRead={canReadProfitExpenses}
+                                    canUpdate={canUpdateProfitExpenses}
+                                />
+                            )}
+
+                            {orderCustomFieldDefinitions.length > 0 && (
+                                <details className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:px-5 [&_textarea]:min-h-16 [&_textarea]:resize-y">
+                                    <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-900">
+                                        <span>订单补充资料</span>
+                                        <span className="text-xs font-normal text-slate-400">
+                                            {orderCustomFieldDefinitions.length} 项扩展字段
+                                        </span>
+                                    </summary>
+                                    <div className="mt-3 border-t border-slate-100 pt-3">
                                         {orderFieldDraft.sourceChanged && (
                                             <DraftUpdateNotice onReload={orderFieldDraft.reload} />
                                         )}
@@ -1605,7 +1601,7 @@ export function OrderEditor() {
                                             onChange={setOrderCustomFieldValues}
                                             disabled={!canUpdateOrder || savingCustomFields}
                                             title="订单扩展信息"
-                                            columns={1}
+                                            compact
                                             helpTopic="sales.orders"
                                             description="查看客户备注与交付资料，按需补充订单信息。"
                                             footer={
@@ -1627,22 +1623,16 @@ export function OrderEditor() {
                                                 ) : null
                                             }
                                         />
-                                    </details>
-                                )}
-                                {order.orderPlacedAt && (
-                                    <OrderProfitExpensePanel
-                                        orderId={order.id}
-                                        targetChannelId={order.salesChannel?.id}
-                                        currencyCode={order.currencyCode}
-                                        canRead={canReadProfitExpenses}
-                                        canUpdate={canUpdateProfitExpenses}
-                                    />
-                                )}
-                            </div>
+                                    </div>
+                                </details>
+                            )}
 
-                            <details className="rounded-xl bg-white p-4">
-                                <summary className="cursor-pointer text-sm font-semibold text-slate-700">
-                                    备注与历史记录
+                            <details className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:px-5">
+                                <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-900">
+                                    <span>备注与历史记录</span>
+                                    <span className="text-xs font-normal text-slate-400">
+                                        {notes.length} 条备注 · {timeline.length} 条记录
+                                    </span>
                                 </summary>
                                 <div
                                     className="mt-4 grid items-start gap-4 lg:grid-cols-2"
@@ -1760,8 +1750,8 @@ export function OrderEditor() {
                             </details>
                         </div>
 
-                        <aside className="min-w-0 space-y-4">
-                            <section className="rounded-xl bg-slate-950 p-4.5 text-white shadow-sm sm:p-5">
+                        <aside className="min-w-0 space-y-4 xl:sticky xl:top-5">
+                            <section className="rounded-xl border border-white/10 bg-slate-950 p-4.5 text-white shadow-sm sm:p-5">
                                 <div className="flex flex-wrap items-center justify-between border-b border-white/10 pb-3">
                                     <h2 className="flex items-center gap-2 text-xs font-semibold text-slate-200">
                                         金额汇总
@@ -1866,25 +1856,38 @@ export function OrderEditor() {
                                 </div>
                             </section>
 
-                            {hasPhysicalProducts && (
-                                <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-                                    <div className="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3">
-                                        <h2 className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                                            <MapPin className="h-4 w-4 text-blue-600" />
-                                            交付与配送
-                                            <FeatureHelpButton topic="sales.orders" title="交付与配送" />
-                                        </h2>
-                                    </div>
-                                    <div className="mt-3 space-y-3 text-xs">
-                                        <div className="space-y-1.5 rounded-lg bg-slate-50 p-2.5 text-[11px]">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <span className="text-slate-500">销售店铺</span>
-                                                <span className="font-semibold text-slate-800">
-                                                    {order.salesChannel
-                                                        ? getChannelDisplayName(order.salesChannel)
-                                                        : '归属待核实'}
-                                                </span>
-                                            </div>
+                            <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+                                <div className="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3">
+                                    <h2 className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+                                        <MapPin className="h-4 w-4 text-blue-600" />
+                                        {hasPhysicalProducts ? '交付与配送' : '订单归属与环境'}
+                                        <FeatureHelpButton
+                                            topic="sales.orders"
+                                            title={hasPhysicalProducts ? '交付与配送' : '订单归属与环境'}
+                                        />
+                                    </h2>
+                                </div>
+                                <div className="mt-3 space-y-3 text-xs">
+                                    <div className="space-y-1.5 rounded-lg bg-slate-50 p-2.5 text-[11px]">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="text-slate-500">销售店铺</span>
+                                            <span className="font-semibold text-slate-800">
+                                                {order.salesChannel
+                                                    ? getChannelDisplayName(order.salesChannel)
+                                                    : '归属待核实'}
+                                            </span>
+                                        </div>
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="text-slate-500">履约方式</span>
+                                            <span className="font-medium text-slate-700">
+                                                {hasPhysicalProducts && digitalLines.length > 0
+                                                    ? '实物 + 数字混合'
+                                                    : hasPhysicalProducts
+                                                      ? '实物配送订单'
+                                                      : '数字虚拟交付'}
+                                            </span>
+                                        </div>
+                                        {hasPhysicalProducts && (
                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                 <span className="text-slate-500">配送方式</span>
                                                 <span className="font-medium text-slate-700">
@@ -1893,83 +1896,89 @@ export function OrderEditor() {
                                                         .join('、') || '无需配送'}
                                                 </span>
                                             </div>
-                                        </div>
-
-                                        {!inSalesStore && (
-                                            <div className="rounded-lg bg-amber-50 p-2.5 text-[11px] text-amber-800">
-                                                {order.salesChannel
-                                                    ? '请通过顶部店铺选择器切换到销售店铺后操作订单。'
-                                                    : '历史订单归属尚未核实，暂时只能查看。'}
-                                            </div>
                                         )}
+                                    </div>
 
-                                        <div>
-                                            <div className="mb-1.5 flex flex-wrap items-center justify-between">
-                                                <span className="text-[11px] font-semibold text-slate-700">
-                                                    收货地址
-                                                </span>
-                                            </div>
-                                            {order.shippingAddress ? (
-                                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs leading-5 text-slate-600">
-                                                    <div className="font-semibold text-slate-900">
-                                                        {order.shippingAddress.fullName || '未填写姓名'}
-                                                        {order.shippingAddress.phoneNumber && (
-                                                            <span className="ml-2 font-normal text-slate-500">
-                                                                {order.shippingAddress.phoneNumber}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    {order.shippingAddress.company && (
-                                                        <div className="text-[11px] text-slate-500">
-                                                            {order.shippingAddress.company}
-                                                        </div>
-                                                    )}
-                                                    <div className="mt-1 text-slate-700">
-                                                        {formatAddress(order.shippingAddress)}
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="text-xs text-slate-400">未填写收货地址</div>
-                                            )}
+                                    {!inSalesStore && (
+                                        <div className="rounded-lg bg-amber-50 p-2.5 text-[11px] text-amber-800">
+                                            {order.salesChannel
+                                                ? '请通过顶部店铺选择器切换到销售店铺后操作订单。'
+                                                : '历史订单归属尚未核实，暂时只能查看。'}
                                         </div>
+                                    )}
 
-                                        <div className="border-t border-slate-100 pt-2">
-                                            <div className="mb-1 flex flex-wrap items-center justify-between">
-                                                <span className="text-[11px] font-semibold text-slate-700">
-                                                    账单地址
-                                                </span>
-                                                {(!order.billingAddress ||
-                                                    (!order.billingAddress.fullName &&
-                                                        !order.billingAddress.streetLine1) ||
-                                                    (order.billingAddress.fullName ===
-                                                        order.shippingAddress?.fullName &&
-                                                        order.billingAddress.streetLine1 ===
-                                                            order.shippingAddress?.streetLine1)) && (
-                                                    <span className="text-[10px] text-slate-400">
-                                                        同收货地址
+                                    {hasPhysicalProducts && (
+                                        <>
+                                            <div>
+                                                <div className="mb-1.5 flex flex-wrap items-center justify-between">
+                                                    <span className="text-[11px] font-semibold text-slate-700">
+                                                        收货地址
                                                     </span>
+                                                </div>
+                                                {order.shippingAddress ? (
+                                                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs leading-5 text-slate-600">
+                                                        <div className="font-semibold text-slate-900">
+                                                            {order.shippingAddress.fullName || '未填写姓名'}
+                                                            {order.shippingAddress.phoneNumber && (
+                                                                <span className="ml-2 font-normal text-slate-500">
+                                                                    {order.shippingAddress.phoneNumber}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {order.shippingAddress.company && (
+                                                            <div className="text-[11px] text-slate-500">
+                                                                {order.shippingAddress.company}
+                                                            </div>
+                                                        )}
+                                                        <div className="mt-1 text-slate-700">
+                                                            {formatAddress(order.shippingAddress)}
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div className="text-xs text-slate-400">
+                                                        未填写收货地址
+                                                    </div>
                                                 )}
                                             </div>
-                                            {order.billingAddress &&
-                                            (order.billingAddress.fullName ||
-                                                order.billingAddress.streetLine1) &&
-                                            (order.billingAddress.fullName !==
-                                                order.shippingAddress?.fullName ||
-                                                order.billingAddress.streetLine1 !==
-                                                    order.shippingAddress?.streetLine1) ? (
-                                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs leading-5 text-slate-600">
-                                                    <div className="font-semibold text-slate-900">
-                                                        {order.billingAddress.fullName || '未填写姓名'}
-                                                    </div>
-                                                    <div className="mt-1 text-slate-700">
-                                                        {formatAddress(order.billingAddress)}
-                                                    </div>
+
+                                            <div className="border-t border-slate-100 pt-2">
+                                                <div className="mb-1 flex flex-wrap items-center justify-between">
+                                                    <span className="text-[11px] font-semibold text-slate-700">
+                                                        账单地址
+                                                    </span>
+                                                    {(!order.billingAddress ||
+                                                        (!order.billingAddress.fullName &&
+                                                            !order.billingAddress.streetLine1) ||
+                                                        (order.billingAddress.fullName ===
+                                                            order.shippingAddress?.fullName &&
+                                                            order.billingAddress.streetLine1 ===
+                                                                order.shippingAddress?.streetLine1)) && (
+                                                        <span className="text-[10px] text-slate-400">
+                                                            同收货地址
+                                                        </span>
+                                                    )}
                                                 </div>
-                                            ) : null}
-                                        </div>
-                                    </div>
-                                </section>
-                            )}
+                                                {order.billingAddress &&
+                                                (order.billingAddress.fullName ||
+                                                    order.billingAddress.streetLine1) &&
+                                                (order.billingAddress.fullName !==
+                                                    order.shippingAddress?.fullName ||
+                                                    order.billingAddress.streetLine1 !==
+                                                        order.shippingAddress?.streetLine1) ? (
+                                                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs leading-5 text-slate-600">
+                                                        <div className="font-semibold text-slate-900">
+                                                            {order.billingAddress.fullName || '未填写姓名'}
+                                                        </div>
+                                                        <div className="mt-1 text-slate-700">
+                                                            {formatAddress(order.billingAddress)}
+                                                        </div>
+                                                    </div>
+                                                ) : null}
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            </section>
                         </aside>
                     </div>
                 </div>

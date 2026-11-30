@@ -1012,51 +1012,68 @@
     }
     .desktop-store-layout .order-confirmation-page {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-columns: minmax(0, 1fr) 360px;
         gap: 24px;
-        align-content: start;
+        align-items: start;
         padding-top: 32px;
     }
     .desktop-store-layout
-        :is(.order-confirmation-hero, .order-confirmation-summary, .order-confirmation-actions) {
+        :is(
+            .order-confirmation-main,
+            .order-confirmation-hero,
+            .order-confirmation-summary,
+            .order-confirmation-actions
+        ) {
         width: 100%;
         max-width: none;
         margin: 0;
         text-align: left;
     }
-    .desktop-store-layout .order-confirmation-icon {
-        margin: 0 0 12px;
+    .desktop-store-layout .order-confirmation-main {
+        gap: 20px;
     }
     .desktop-store-layout .order-confirmation-hero {
+        padding: 28px 32px;
+    }
+    .desktop-store-layout .order-confirmation-hero-head {
         display: flex;
-        flex-direction: column;
         align-items: flex-start;
-        justify-content: center;
-        padding: 36px;
-        min-height: 280px;
-        background: var(--surface, var(--paper));
-        border-radius: var(--skin-card-radius);
-        box-shadow: var(--skin-card-shadow);
-        border: var(--skin-card-outline, 0);
+        justify-content: flex-start;
+        gap: 14px;
+    }
+    .desktop-store-layout .order-confirmation-icon {
+        width: 32px;
+        height: 32px;
+        margin: 2px 0 0;
+    }
+    .desktop-store-layout .order-confirmation-hero-detail {
+        margin: 12px 0 0;
+    }
+    .desktop-store-layout .order-confirmation-steps {
+        margin-top: 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
     }
     .desktop-store-layout .order-confirmation-summary {
+        position: sticky;
+        top: calc(var(--desktop-header-height) + 24px);
         margin: 0;
-        padding: 28px;
+        padding: 24px;
     }
     .desktop-store-layout .order-confirmation-actions {
-        grid-column: 1 / -1;
         display: flex;
-        justify-content: center;
-        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 12px;
         margin: 0;
     }
-    .desktop-store-layout .order-confirmation-actions button {
-        min-width: 180px;
-        max-width: 300px;
+    .desktop-store-layout .order-confirmation-actions button:is(.primary-action, .secondary-action) {
+        flex: 0 1 auto;
+        min-width: 164px;
         border-radius: var(--skin-control-radius);
     }
     .desktop-store-layout .order-confirmation-page .digital-delivery-panel {
-        grid-column: 1 / -1;
+        margin-top: 0;
         max-width: none;
         margin-inline: 0;
     }
