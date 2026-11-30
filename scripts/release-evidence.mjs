@@ -250,7 +250,7 @@ function readProof(repository, artifactId) {
 }
 
 const MAX_SOURCE_REFS = 32;
-const MAX_TRAVERSED_SOURCE_REFS = 128;
+const MAX_TRAVERSED_SOURCE_REFS = 48;
 const MAX_SOURCE_DEPTH = 4;
 const proofDigest = proof => createHash('sha256').update(JSON.stringify(proof)).digest('hex');
 const evidenceMarker = 'RELEASE_CI_EVIDENCE_V2 ';
