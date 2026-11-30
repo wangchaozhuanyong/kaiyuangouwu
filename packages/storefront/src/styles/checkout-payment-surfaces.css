@@ -533,12 +533,16 @@
     align-content: start;
 }
 
-.order-confirmation-hero {
-    padding: 24px 18px;
+.order-confirmation-hero,
+.order-confirmation-summary {
     border-radius: var(--skin-card-radius);
     background: var(--surface, var(--paper));
     border: var(--skin-card-outline, 0);
     box-shadow: var(--skin-card-shadow);
+}
+
+.order-confirmation-hero {
+    padding: 24px 18px;
     text-align: center;
 }
 
@@ -585,12 +589,16 @@
     line-height: var(--type-body-leading);
 }
 
-.order-confirmation-code-bar {
-    margin-top: 18px;
-    padding: 12px 14px;
+.order-confirmation-code-bar,
+.order-confirmation-step {
     border-radius: var(--skin-control-radius);
     background: var(--soft);
     border: 1px solid var(--line-subtle, var(--line));
+}
+
+.order-confirmation-code-bar {
+    margin-top: 18px;
+    padding: 12px 14px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -605,7 +613,9 @@
     gap: 2px;
 }
 
-.order-confirmation-code-meta > span {
+.order-confirmation-code-meta > span,
+.order-confirmation-step small,
+.order-confirmation-summary-header span {
     color: var(--muted);
     font-size: var(--type-meta-size);
     line-height: var(--type-meta-leading);
@@ -663,9 +673,6 @@
     align-items: start;
     gap: 10px;
     padding: 12px;
-    border-radius: var(--skin-control-radius);
-    background: var(--soft);
-    border: 1px solid var(--line-subtle, var(--line));
 }
 
 .order-confirmation-step.is-current {
@@ -733,9 +740,6 @@
 .order-confirmation-step small {
     display: block;
     margin-top: 2px;
-    color: var(--muted);
-    font-size: var(--type-meta-size);
-    line-height: var(--type-meta-leading);
 }
 
 .order-confirmation-page .digital-delivery-panel {
@@ -744,10 +748,6 @@
 
 .order-confirmation-summary {
     padding: 20px 18px;
-    border-radius: var(--skin-card-radius);
-    background: var(--surface, var(--paper));
-    border: var(--skin-card-outline, 0);
-    box-shadow: var(--skin-card-shadow);
 }
 
 .order-confirmation-summary-header {
@@ -764,12 +764,6 @@
     font-size: var(--type-section-size);
     line-height: var(--type-section-leading);
     font-weight: var(--font-weight-semibold);
-}
-
-.order-confirmation-summary-header span {
-    color: var(--muted);
-    font-size: var(--type-meta-size);
-    line-height: var(--type-meta-leading);
 }
 
 .order-confirmation-items {
@@ -1028,4 +1022,85 @@
     margin: 12px 0 0;
     color: var(--muted);
     text-align: center;
+}
+
+@media (min-width: 1024px) {
+    .desktop-store-layout .order-confirmation-page {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 24px;
+        align-items: start;
+        padding-top: 32px;
+    }
+
+    .desktop-store-layout
+        :is(
+            .order-confirmation-main,
+            .order-confirmation-hero,
+            .order-confirmation-summary,
+            .order-confirmation-actions
+        ) {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        text-align: left;
+    }
+
+    .desktop-store-layout .order-confirmation-main {
+        gap: 20px;
+    }
+
+    .desktop-store-layout .order-confirmation-hero {
+        padding: 28px 32px;
+    }
+
+    .desktop-store-layout .order-confirmation-hero-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 14px;
+    }
+
+    .desktop-store-layout .order-confirmation-icon {
+        width: 32px;
+        height: 32px;
+        margin: 2px 0 0;
+    }
+
+    .desktop-store-layout .order-confirmation-hero-detail {
+        margin: 12px 0 0;
+    }
+
+    .desktop-store-layout .order-confirmation-steps {
+        margin-top: 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .desktop-store-layout .order-confirmation-summary {
+        position: sticky;
+        top: calc(var(--desktop-header-height) + 24px);
+        margin: 0;
+        padding: 24px;
+    }
+
+    .desktop-store-layout .order-confirmation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 12px;
+        margin: 0;
+    }
+
+    .desktop-store-layout .order-confirmation-actions button:is(.primary-action, .secondary-action) {
+        flex: 0 1 auto;
+        min-width: 164px;
+        border-radius: var(--skin-control-radius);
+    }
+
+    .desktop-store-layout .order-confirmation-page .digital-delivery-panel {
+        margin-top: 0;
+        max-width: none;
+        margin-inline: 0;
+    }
 }
