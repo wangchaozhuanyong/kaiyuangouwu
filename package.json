@@ -112,6 +112,7 @@
         "@modelcontextprotocol/sdk": "1.32.0",
         "brace-expansion": "5.0.12",
         "compression": "1.8.2",
+        "cross-spawn": "7.1.2",
         "@nestjs/common": "11.2.1",
         "@nestjs/core": "11.2.1",
         "@nestjs/apollo": "13.4.4",
