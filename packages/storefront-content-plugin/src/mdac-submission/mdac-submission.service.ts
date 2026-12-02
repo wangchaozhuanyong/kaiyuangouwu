@@ -83,11 +83,13 @@ export class MdacSubmissionService implements OnModuleInit, OnModuleDestroy {
 
     async create(ctx: RequestContext, input: MdacSubmissionInput): Promise<MdacSubmissionView> {
         if (!(await this.content.canSubmitMdac(ctx)))
-            throw new UserInputError('当前店铺未获准使用入境卡提交');
-        if (!submissionEnabled()) throw new UserInputError('自动提交服务尚未启用，请使用官方入口完成提交');
+            throw new UserInputError('MDAC_GATE_DENIED:当前店铺未获准使用入境卡提交');
+        if (!submissionEnabled()) throw new UserInputError('MDAC_DISABLED:自动提交服务尚未启用');
         const normalized = normalizeOfficialPayload(input);
         if (!normalized.submission) {
-            throw new UserInputError(`资料不完整或格式不符：${normalized.errors.slice(0, 3).join('；')}`);
+            // Field keys only: the storefront maps them to its own reviewed labels.
+            const fields = [...new Set(normalized.errors.map(item => item.split(' ')[0]))].slice(0, 6);
+            throw new UserInputError(`MDAC_INVALID_FIELDS:${fields.join(',')}`);
         }
         const store = await this.requireStore();
         const { payload, arrivalIso } = normalized.submission;
@@ -315,7 +317,7 @@ export class MdacSubmissionService implements OnModuleInit, OnModuleDestroy {
                 this.store = await MdacSubmissionStore.create(submissionDirectory());
             } catch (error) {
                 this.logger.error(`MDAC job directory unavailable: ${String(error).slice(0, 160)}`);
-                throw new UserInputError('自动提交目录暂不可用，请使用官方入口完成提交');
+                throw new UserInputError('MDAC_DIR_UNAVAILABLE:自动提交目录暂不可用');
             }
         }
         return this.store;
