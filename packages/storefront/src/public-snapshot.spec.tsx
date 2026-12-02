@@ -170,6 +170,11 @@ describe('anonymous shared public component server render', () => {
         'renders responsive %s structure before knowing the browser viewport',
         async kind => {
             const page = syntheticPage(fixtureStores[0], 'en', kind);
+            if (kind === 'catalog') {
+                fixtureValue(page.collections?.[0]).description =
+                    'Compare the published sizes.\n\n## Choosing a size\nMeasure before ordering.\n\n' +
+                    '## FAQ\n### Which measurement?\nUse the inside width.';
+            }
             const html = await renderPublicPage(page);
             expect(html).toContain('class="storefront-app desktop-store-layout"');
             expect(html).toContain('class="desktop-shell-frame"');
@@ -183,9 +188,17 @@ describe('anonymous shared public component server render', () => {
                 expect(html.match(/class="page category-page /gu)).toHaveLength(1);
                 const lastCard = html.lastIndexOf('class="product-card is-responsive-row"');
                 const pagination = html.indexOf('class="category-pagination-status"');
+                const guide = fixtureValue(html.match(/<details\b[^>]*class="category-guide"[^>]*>/u));
+                const guidePosition = fixtureValue(guide.index);
                 expect(lastCard).toBeGreaterThan(-1);
+                expect(html.indexOf('Compare the published sizes.')).toBeGreaterThan(-1);
+                expect(html.indexOf('Compare the published sizes.')).toBeLessThan(
+                    html.indexOf('class="product-card is-responsive-row"'),
+                );
                 expect(pagination).toBeGreaterThan(lastCard);
-                expect(html.indexOf('class="category-intro"')).toBeGreaterThan(pagination);
+                expect(guidePosition).toBeGreaterThan(pagination);
+                expect(guide[0]).not.toContain('open');
+                expect(html.indexOf('Use the inside width.')).toBeGreaterThan(guidePosition);
             } else {
                 expect(html.match(/class="desktop-product-purchase"/gu)).toHaveLength(1);
                 expect(html.match(/class="detail-summary"/gu)).toHaveLength(1);
@@ -194,6 +207,29 @@ describe('anonymous shared public component server render', () => {
             }
         },
     );
+
+    it('renders the final guide before the end marker and never copies it to an empty child', async () => {
+        const page = syntheticPage(fixtureStores[0], 'en', 'catalog');
+        const parent = fixtureValue(page.collections?.[0]);
+        parent.description = 'Parent-only summary.\n\n## Choosing sizes\nParent-only guide content.';
+        const child = { ...parent, id: 'narrow-sizes', parentId: parent.id, description: '' };
+        parent.children = [child];
+        const catalog = fixtureValue(page.catalog);
+        catalog.totalItems = 12 + catalog.items.length;
+        const parentHtml = await renderPublicPage(page);
+        const guide = parentHtml.indexOf('Parent-only guide content.');
+        expect(guide).toBeGreaterThan(parentHtml.lastIndexOf('class="product-card is-responsive-row"'));
+        expect(parentHtml.indexOf('class="category-pagination-status"')).toBeGreaterThan(guide);
+
+        page.route += `&childId=${child.id}`;
+        page.request = fixtureValue(publicPageRequestFromUrl(page.route));
+        page.requestKey = publicPageRequestKey(page.request);
+        const childHtml = await renderPublicPage(page);
+        expect(childHtml).toContain('class="product-card is-responsive-row"');
+        expect(childHtml).not.toContain('Parent-only summary.');
+        expect(childHtml).not.toContain('Parent-only guide content.');
+        expect(childHtml).not.toContain('class="category-guide"');
+    });
 
     it.each(fixtureLanguages)(
         '%s renders the published sale price and original price before hydration',

@@ -16,7 +16,7 @@ import {
 import { StoreDomain } from '@vendure/store-domain-plugin';
 import {
     BLOG_READER,
-    parseCollectionDescription,
+    parseCollectionGuide,
     publicPageRequestKey,
     resolveManagedLegalDocument,
     StorefrontContentService,
@@ -491,9 +491,8 @@ export class StorefrontPublicSeoService {
                     item => item.languageCode === (code as LanguageCode),
                 );
                 title = matchingTranslation?.name ?? '';
-                const faq = parseCollectionDescription(matchingTranslation?.description).faq;
-                description = plain(matchingTranslation?.description);
-                // Visible FAQ list and FAQPage share the same parse, so they cannot disagree.
+                const { overview, body, faq } = parseCollectionGuide(matchingTranslation?.description);
+                description = plain(overview) || plain(body) || plain(faq[0]?.answer);
                 if (faq.length)
                     structuredData.push({
                         '@context': 'https://schema.org',

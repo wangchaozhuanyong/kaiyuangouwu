@@ -1,7 +1,7 @@
 # SEO 内容包 2026-11-23（后台发布用）
 
 本文件只包含**在管理后台发布**的内容：8 个分类页的 SEO 标题/描述、8 个分类页说明正文、8 篇指南全文（首批价格/对比类）。
-不发版、不改代码，全部通过 Admin 的页面 SEO 记录发布（每店铺同一套表单，不针对单个店铺写死）。
+分类正文和问答填写在后台的商品分类描述中。搜索摘要和独立指南通过 Admin 的页面 SEO 记录发布。
 
 分类正文、FAQ 和搜索摘要只说明商品规格与交付方式。商品卡与详情页显示后台当前售价。独立指南中的价格为 2026-11-23 的商品快照，发布指南时需复核。
 
@@ -462,7 +462,7 @@ Grok 的三档命名容易让人误以为是三种产品，其实它们是同一
 
 ## 四、分类页说明正文（后台「分类描述」）
 
-分类说明位于商品列表和分页控件之后。正文介绍规格、适用场景与交付条件，售价由商品卡和详情页展示。美元档位名称和充值面额属于商品规格。
+首段用一句话概括本分类的选购或交付信息，显示在分类标题下。需要选购指南时，另起一行写 `## 指南标题`，后面放比较说明，再接第四之二节的对应问答。顾客可在商品列表下展开阅读。售价由商品卡和详情页展示。
 
 改动位置：后台 → 商品分类 → 选择分类 → 描述（中文/English 各一份）。
 
@@ -471,9 +471,13 @@ Grok 的三档命名容易让人误以为是三种产品，其实它们是同一
 **2 · Codex订阅**
 
 ```
+Go、Plus 和 Pro 均按月订阅，由客服核对账号和地区后开通。
+
+## Go、Plus 和 Pro 怎么选？
+
 Go 适合偶尔写脚本，Plus 适合日常开发。如果经常运行长任务，可以比较各款 Pro 套餐的额度。
 
-订阅按月人工开通。下单后客服会核对账号、地区和可用套餐。开通后，请到账号的订阅页核对记录并保存截图。
+下单后，客服会确认你的账号可开通哪些套餐。开通后，请到账号的订阅页核对记录并保存截图。
 
 因本次充值导致的异常掉订阅按店铺售后政策处理。频繁切换 IP、多人共用账号或账号有异常充值记录的情况不在售后范围内。
 ```
@@ -547,9 +551,13 @@ Plus 适合日常问答与轻量图像生成；Premium 对应更高的调用额�
 **2 · Codex**
 
 ```
+Support checks your account and region before activating a monthly Go, Plus or Pro plan.
+
+## Should I choose Go, Plus or Pro?
+
 Go suits occasional scripting and Plus suits day-to-day development. If you regularly run long tasks, compare the allowances listed for the Pro plans.
 
-Subscriptions are activated manually for one month. Support checks your account, region and eligible plan before activation. After activation, check your subscription record and keep a screenshot.
+After you order, support confirms which plans are available for your account. After activation, check your subscription record and keep a screenshot.
 
 The store’s after-sales policy covers subscription loss caused by the top-up. It excludes frequent IP changes, shared accounts and accounts with a history of abnormal top-ups.
 ```

@@ -1,8 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseCollectionDescription } from './collection-faq';
+import { parseCollectionDescription, parseCollectionGuide } from './collection-faq';
 
 describe('collection description FAQ', () => {
+    it('shares the authored overview with SEO while leaving the full guide and FAQ available', () => {
+        expect(
+            parseCollectionGuide(
+                'Overview.\r\n\r\n## Compare plans\r\nAdvice.\r\n## FAQ\r\n### Why?\r\nAnswer.',
+            ),
+        ).toEqual({
+            overview: 'Overview.',
+            title: 'Compare plans',
+            body: 'Advice.',
+            faq: [{ question: 'Why?', answer: 'Answer.' }],
+        });
+        expect(parseCollectionGuide('Legacy copy.\n## FAQ\n### Why?\nAnswer.')).toEqual({
+            overview: 'Legacy copy.',
+            title: undefined,
+            body: '',
+            faq: [{ question: 'Why?', answer: 'Answer.' }],
+        });
+    });
+
     it('splits the intro from a trailing FAQ section', () => {
         expect(
             parseCollectionDescription(

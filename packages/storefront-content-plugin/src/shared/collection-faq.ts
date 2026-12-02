@@ -67,3 +67,16 @@ export function parseCollectionDescription(description: string | null | undefine
     flush();
     return { intro, faq: faq.slice(0, MAX_ITEMS) };
 }
+
+/** The optional guide heading separates the category overview from the buying advice. */
+export function parseCollectionGuide(description: string | null | undefined) {
+    const { intro, faq } = parseCollectionDescription(description);
+    const heading = /^##[ \t]+(\S[^\n]*)$/m.exec(intro);
+    if (!heading) return { overview: intro, title: undefined, body: '', faq };
+    return {
+        overview: intro.slice(0, heading.index).trim(),
+        title: heading[1].trim(),
+        body: intro.slice(heading.index + heading[0].length).trim(),
+        faq,
+    };
+}

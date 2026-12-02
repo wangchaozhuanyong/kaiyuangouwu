@@ -37,7 +37,7 @@ import { storefrontQueryKeys } from '../query-client';
 import { catalogCardImageSizes, STOREFRONT_IMAGE_SIZES } from '../responsive-image';
 import { CategoryPageContext } from '../storefront-page-contexts';
 import { routeNavigateOptions } from '../storefront-router';
-import { CategoryIntro } from '../storefront-ui/category-intro';
+import { CategoryGuide, categoryGuideContent } from '../storefront-ui/category-intro';
 import { EmptyState, ListSkeleton } from '../storefront-ui/page-shell';
 import { collectionImage, SafeImage } from '../storefront-ui/product-display';
 import {
@@ -193,6 +193,13 @@ export function CategoryPage() {
     const hasChildCategories = children.length > 0;
     const subcategoriesExpanded = expandedSubcategoryId === primary?.id;
     const selectedCollectionId = activeChildId === 'all' ? activeCollectionId : activeChildId;
+    const selectedCollection =
+        activeChildId === 'all' ? primary : children.find(child => child.id === activeChildId);
+    const categoryName = selectedCollection?.name || primary?.name || (isZh ? '商品' : 'Products');
+    const guide = useMemo(
+        () => categoryGuideContent(selectedCollection?.description, language),
+        [selectedCollection?.description, language],
+    );
     const clientPluginCategoryContext = {
         activeCollectionId: selectedCollectionId,
         ancestorCollectionIds:
@@ -371,6 +378,32 @@ export function CategoryPage() {
           : draftMatchesAppliedFilters && catalogQuery.isSuccess && !catalogQuery.isPlaceholderData
             ? totalItems
             : null;
+
+    const paginationControl = !categoryLoading && categoryProducts.length > 0 && (
+        <CategoryPaginationStatus
+            sentinelRef={pagination.sentinelRef}
+            language={language}
+            nextHref={pagination.nextHref}
+            previousHref={pagination.previousHref}
+            state={
+                !pagination.online || catalogQuery.isPaused
+                    ? 'offline'
+                    : catalogQuery.isPlaceholderData ||
+                        (catalogQuery.isFetching && !catalogQuery.isFetchingNextPage)
+                      ? 'updating'
+                      : catalogQuery.isFetchingNextPage
+                        ? 'loading'
+                        : catalogQuery.isError
+                          ? 'error'
+                          : !catalogQuery.hasNextPage
+                            ? 'done'
+                            : pagination.automaticSupported
+                              ? 'idle'
+                              : 'manual'
+            }
+            onContinue={() => void pagination.loadMore()}
+        />
+    );
 
     return (
         <main
@@ -640,26 +673,27 @@ export function CategoryPage() {
                     ref={pagination.resultsRef}
                     data-scroll-restoration-id="category-results"
                 >
-                    <div className="desktop-catalog-toolbar category-desktop-only">
-                        <div className="section-heading-inline desktop-catalog-heading">
-                            <h1 className="desktop-catalog-label">
-                                {children.find(child => child.id === activeChildId)?.name ||
-                                    primary?.name ||
-                                    (isZh ? '商品' : 'Products')}
-                            </h1>
-                            <span className="desktop-result-count" role="status">
-                                {categoryLoading
-                                    ? isZh
-                                        ? '加载中…'
-                                        : 'Loading…'
-                                    : catalogQuery.data === undefined
-                                      ? isZh
-                                          ? '暂不可用'
-                                          : 'Unavailable'
-                                      : isZh
-                                        ? `${totalItems} 件商品`
-                                        : `${totalItems} products`}
-                            </span>
+                    <div
+                        className={`desktop-catalog-toolbar ${guide.summary ? 'category-guide-toolbar' : 'category-desktop-only'}`}
+                    >
+                        <div className="desktop-catalog-heading">
+                            <div className="section-heading-inline">
+                                <h1 className="desktop-catalog-label">{categoryName}</h1>
+                                <span className="desktop-result-count" role="status">
+                                    {categoryLoading
+                                        ? isZh
+                                            ? '加载中…'
+                                            : 'Loading…'
+                                        : catalogQuery.data === undefined
+                                          ? isZh
+                                              ? '暂不可用'
+                                              : 'Unavailable'
+                                          : isZh
+                                            ? `${totalItems} 件商品`
+                                            : `${totalItems} products`}
+                                </span>
+                            </div>
+                            {guide.summary && <p className="category-summary type-helper">{guide.summary}</p>}
                         </div>
                         <div className="desktop-catalog-actions">
                             <nav className="desktop-sort" aria-label={isZh ? '商品排序' : 'Sort products'}>
@@ -839,58 +873,33 @@ export function CategoryPage() {
                             compact
                         />
                     ) : categoryProducts.length ? (
-                        <>
-                            <div className="category-product-list desktop-product-grid" data-content-reveal>
-                                <PublicCatalogMediaProvider
-                                    market={market}
-                                    language={language}
-                                    collections={collections}
-                                    catalogs={paginatedMediaCatalogs(
-                                        catalogInput,
-                                        catalogQuery.data,
-                                        '/category',
-                                    )}
-                                >
-                                    {visibleProducts.map((product, index) => (
-                                        <ProductCard
-                                            key={product.id}
-                                            responsiveRow
-                                            eager={index < 5}
-                                            priority={index === 0}
-                                            imageSizes={catalogCardImageSizes(hasChildCategories)}
-                                            product={product}
-                                            market={market}
-                                            locale={locale}
-                                            language={language}
-                                            onOpen={() => navigateTo({ name: 'product', id: product.id })}
-                                        />
-                                    ))}
-                                </PublicCatalogMediaProvider>
-                            </div>
-                            <CategoryPaginationStatus
-                                sentinelRef={pagination.sentinelRef}
+                        <div className="category-product-list desktop-product-grid" data-content-reveal>
+                            <PublicCatalogMediaProvider
+                                market={market}
                                 language={language}
-                                nextHref={pagination.nextHref}
-                                previousHref={pagination.previousHref}
-                                state={
-                                    !pagination.online || catalogQuery.isPaused
-                                        ? 'offline'
-                                        : catalogQuery.isPlaceholderData ||
-                                            (catalogQuery.isFetching && !catalogQuery.isFetchingNextPage)
-                                          ? 'updating'
-                                          : catalogQuery.isFetchingNextPage
-                                            ? 'loading'
-                                            : catalogQuery.isError
-                                              ? 'error'
-                                              : !catalogQuery.hasNextPage
-                                                ? 'done'
-                                                : pagination.automaticSupported
-                                                  ? 'idle'
-                                                  : 'manual'
-                                }
-                                onContinue={() => void pagination.loadMore()}
-                            />
-                        </>
+                                collections={collections}
+                                catalogs={paginatedMediaCatalogs(
+                                    catalogInput,
+                                    catalogQuery.data,
+                                    '/category',
+                                )}
+                            >
+                                {visibleProducts.map((product, index) => (
+                                    <ProductCard
+                                        key={product.id}
+                                        responsiveRow
+                                        eager={index < 5}
+                                        priority={index === 0}
+                                        imageSizes={catalogCardImageSizes(hasChildCategories)}
+                                        product={product}
+                                        market={market}
+                                        locale={locale}
+                                        language={language}
+                                        onOpen={() => navigateTo({ name: 'product', id: product.id })}
+                                    />
+                                ))}
+                            </PublicCatalogMediaProvider>
+                        </div>
                     ) : (
                         <EmptyState
                             icon={<Search />}
@@ -908,14 +917,14 @@ export function CategoryPage() {
                         />
                     )}
 
-                    <CategoryIntro
+                    {catalogQuery.hasNextPage && paginationControl}
+                    <CategoryGuide
                         key={`${language}-${selectedCollectionId}`}
-                        description={
-                            children.find(child => child.id === activeChildId)?.description ||
-                            primary?.description
-                        }
+                        categoryName={categoryName}
+                        content={guide}
                         language={language}
                     />
+                    {!catalogQuery.hasNextPage && paginationControl}
 
                     <CategoryClientPluginSlot
                         block={clientPluginBlock}
