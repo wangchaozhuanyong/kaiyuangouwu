@@ -97,6 +97,10 @@ export async function readMdacSubmissionReceipt(api: ShopApi, id: string, signal
 const STORAGE_KEY = 'storefront-mdac:submissions:v1';
 const terminal: MdacSubmissionStatus[] = ['DONE', 'FAILED', 'MANUAL'];
 
+export function isMdacSubmissionDisabled(error: unknown): boolean {
+    return error instanceof Error && /尚?未启用|not enabled/iu.test(error.message);
+}
+
 export function isTerminalSubmission(status: MdacSubmissionStatus) {
     return terminal.includes(status);
 }

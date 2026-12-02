@@ -1,11 +1,12 @@
-import type { Fields } from './model';
-import type { StorefrontLanguage } from '../../types';
 import { CircleAlert, Download, Send, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { StorefrontLanguage } from '../../types';
+import type { Fields } from './model';
 
 import { storefrontErrorMessage } from '../../storefront-errors';
 
 import {
+    isMdacSubmissionDisabled,
     isTerminalSubmission,
     officialSubmissionInput,
     readSubmissionRecord,
@@ -142,10 +143,8 @@ export function MdacSubmitPanel({
                 ),
             );
         } catch (error) {
-            // Reviewed local copy only; the server message is used as a signal, never shown raw.
-            const serviceDisabled = error instanceof Error && /尚?未启用|not enabled/iu.test(error.message);
             setMessage(
-                serviceDisabled
+                isMdacSubmissionDisabled(error)
                     ? t(
                           '自动提交服务尚未启用，请使用官方入口完成提交。',
                           'Automatic submission is not enabled. Use the official form below.',
@@ -277,7 +276,9 @@ export function MdacSubmitPanel({
                                 </button>
                             )}
                             {item.view.status !== 'DONE' && item.view.lastError && (
-                                <span className="mdac-submit-error type-helper">{failureHint(item.view)}</span>
+                                <span className="mdac-submit-error type-helper">
+                                    {failureHint(item.view)}
+                                </span>
                             )}
                         </li>
                     ))}
