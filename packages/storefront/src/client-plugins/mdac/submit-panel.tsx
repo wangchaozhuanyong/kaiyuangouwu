@@ -1,9 +1,8 @@
 import { CircleAlert, Download, Send, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { StorefrontLanguage } from '../../types';
-import type { Fields } from './model';
 
 import { storefrontErrorMessage } from '../../storefront-errors';
+import { type StorefrontLanguage } from '../../types';
 
 import {
     isMdacSubmissionDisabled,
@@ -14,6 +13,7 @@ import {
     type MdacSubmissionService,
     type MdacSubmissionView,
 } from './mdac-submission';
+import { type Fields } from './model';
 
 interface SubmittedTraveler {
     name: string;
