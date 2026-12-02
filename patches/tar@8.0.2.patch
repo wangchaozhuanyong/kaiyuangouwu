@@ -1,0 +1,215 @@
+diff --git a/dist/commonjs/server/codecs.d.ts b/dist/commonjs/server/codecs.d.ts
+index 404a55a2f0ce4b45db32a5b1989ca95db1ea0ab4..9fd73165de3113c1063a338348c6758dc883dbfa 100644
+--- a/dist/commonjs/server/codecs.d.ts
++++ b/dist/commonjs/server/codecs.d.ts
+@@ -5,7 +5,7 @@ import type { Codec, CodecStream } from '../codec.js';
+  * The functions of `node:zlib` that the codecs use. A runtime can
+  * have no brotli functions or no zstd functions.
+  */
+-export type ZlibModule = Pick<typeof nodeZlib, 'createGzip' | 'createGunzip' | 'gzipSync' | 'gunzipSync'> & Partial<Pick<typeof nodeZlib, 'createBrotliCompress' | 'createBrotliDecompress' | 'brotliCompressSync' | 'brotliDecompressSync' | 'createZstdCompress' | 'createZstdDecompress' | 'zstdCompressSync' | 'zstdDecompressSync'>>;
++export type ZlibModule = Pick<typeof nodeZlib, 'createGzip' | 'createGunzip' | 'gzipSync' | 'gunzipSync'> & Partial<Pick<typeof nodeZlib, Extract<keyof typeof nodeZlib, 'createBrotliCompress' | 'createBrotliDecompress' | 'brotliCompressSync' | 'brotliDecompressSync' | 'createZstdCompress' | 'createZstdDecompress' | 'zstdCompressSync' | 'zstdDecompressSync'>>>;
+ /**
+  * Make the two web streams of a `node:zlib` stream, or of another
+  * `Transform` stream of `node:stream`. The result fits the
+diff --git a/dist/commonjs/server/index.d.ts b/dist/commonjs/server/index.d.ts
+index 16491d8e02a390be708043de370166559fb34658..bb766b72eaa2d21c9e7ca6ef29da2e368f2e4a5d 100644
+--- a/dist/commonjs/server/index.d.ts
++++ b/dist/commonjs/server/index.d.ts
+@@ -1,4 +1,5 @@
+-import type { BrotliOptions, ZlibOptions, ZstdOptions } from 'node:zlib';
++import type { BrotliOptions, ZlibOptions } from 'node:zlib';
++type ZstdOptions = typeof import('node:zlib') extends { createZstdCompress(options?: infer O): unknown } ? NonNullable<O> : never;
+ import * as core from '../index.js';
+ import { type FileOption, type NoFileOption, type WithAliases } from '../dealias.js';
+ import type { PackInput, PackInputSync } from '../pack.js';
+diff --git a/dist/esm/server/codecs.d.ts b/dist/esm/server/codecs.d.ts
+index 404a55a2f0ce4b45db32a5b1989ca95db1ea0ab4..9fd73165de3113c1063a338348c6758dc883dbfa 100644
+--- a/dist/esm/server/codecs.d.ts
++++ b/dist/esm/server/codecs.d.ts
+@@ -5,7 +5,7 @@ import type { Codec, CodecStream } from '../codec.js';
+  * The functions of `node:zlib` that the codecs use. A runtime can
+  * have no brotli functions or no zstd functions.
+  */
+-export type ZlibModule = Pick<typeof nodeZlib, 'createGzip' | 'createGunzip' | 'gzipSync' | 'gunzipSync'> & Partial<Pick<typeof nodeZlib, 'createBrotliCompress' | 'createBrotliDecompress' | 'brotliCompressSync' | 'brotliDecompressSync' | 'createZstdCompress' | 'createZstdDecompress' | 'zstdCompressSync' | 'zstdDecompressSync'>>;
++export type ZlibModule = Pick<typeof nodeZlib, 'createGzip' | 'createGunzip' | 'gzipSync' | 'gunzipSync'> & Partial<Pick<typeof nodeZlib, Extract<keyof typeof nodeZlib, 'createBrotliCompress' | 'createBrotliDecompress' | 'brotliCompressSync' | 'brotliDecompressSync' | 'createZstdCompress' | 'createZstdDecompress' | 'zstdCompressSync' | 'zstdDecompressSync'>>>;
+ /**
+  * Make the two web streams of a `node:zlib` stream, or of another
+  * `Transform` stream of `node:stream`. The result fits the
+diff --git a/dist/esm/server/index.d.ts b/dist/esm/server/index.d.ts
+index 16491d8e02a390be708043de370166559fb34658..bb766b72eaa2d21c9e7ca6ef29da2e368f2e4a5d 100644
+--- a/dist/esm/server/index.d.ts
++++ b/dist/esm/server/index.d.ts
+@@ -1,4 +1,5 @@
+-import type { BrotliOptions, ZlibOptions, ZstdOptions } from 'node:zlib';
++import type { BrotliOptions, ZlibOptions } from 'node:zlib';
++type ZstdOptions = typeof import('node:zlib') extends { createZstdCompress(options?: infer O): unknown } ? NonNullable<O> : never;
+ import * as core from '../index.js';
+ import { type FileOption, type NoFileOption, type WithAliases } from '../dealias.js';
+ import type { PackInput, PackInputSync } from '../pack.js';
+diff --git a/package.json b/package.json
+index 027a9f22160751f67a37244cdd24051b62cb38ce..f93f6e49509209d290dd8cb1fa75c595eb853d85 100644
+--- a/package.json
++++ b/package.json
+@@ -93,12 +93,12 @@
+     },
+     ".": {
+       "import": {
+-        "types": "./dist/esm/server/index.d.ts",
+-        "default": "./dist/esm/server/index.min.js"
++        "types": "./vendure-compat.d.mts",
++        "default": "./vendure-compat.mjs"
+       },
+       "require": {
+-        "types": "./dist/commonjs/server/index.d.ts",
+-        "default": "./dist/commonjs/server/index.min.js"
++        "types": "./vendure-compat.d.cts",
++        "default": "./vendure-compat.cjs"
+       }
+     },
+     "./core/raw": {
+@@ -123,9 +123,9 @@
+     }
+   },
+   "type": "module",
+-  "main": "./dist/commonjs/server/index.min.js",
+-  "types": "./dist/commonjs/server/index.d.ts",
+-  "module": "./dist/esm/server/index.min.js",
++  "main": "./vendure-compat.cjs",
++  "types": "./vendure-compat.d.cts",
++  "module": "./vendure-compat.mjs",
+   "allowScripts": {
+     "esbuild@0.28.0": true,
+     "node-bzip2@1.0.2": true
+diff --git a/vendure-compat-types.d.cts b/vendure-compat-types.d.cts
+new file mode 100644
+index 0000000000000000000000000000000000000000..07cbaaef21ad270c201b17770fb5e98a1170e3a8
+--- /dev/null
++++ b/vendure-compat-types.d.cts
+@@ -0,0 +1,23 @@
++import type { Readable, Writable } from 'node:stream';
++import type * as native from './dist/commonjs/server/index.js';
++import type { FileOption, NoFileOption } from './dist/commonjs/dealias.js';
++
++type Callback = (error?: Error) => void;
++type Files = Parameters<typeof native.create>[1];
++
++interface ReadCommand<Options> {
++    (options: Options & FileOption & { sync: true }, files?: string[]): void;
++    (options: Options & FileOption, callback?: Callback): Promise<void>;
++    (options: Options & FileOption, files: string[], callback?: Callback): Promise<void>;
++    (options: Options & { input: native.TarInput }, files?: string[]): Promise<void>;
++    (options?: Omit<Options, 'input' | 'file' | 'f'> & NoFileOption, files?: string[]): Writable;
++    (files: string[]): Writable;
++}
++type CreateOptions = Parameters<typeof native.create>[0];
++export declare const extract: ReadCommand<Parameters<typeof native.extract>[0]>;
++export declare const list: ReadCommand<Parameters<typeof native.list>[0]>;
++export declare function create(options: CreateOptions & FileOption & { sync: true }, files: Files): void;
++export declare function create(options: CreateOptions & FileOption, files: Files, callback?: Callback): Promise<void>;
++export declare function create(options: CreateOptions & NoFileOption, files: Files): Readable;
++export declare function create(files: Files): Readable;
++export { create as c, extract as x, list as t };
+diff --git a/vendure-compat.cjs b/vendure-compat.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c9e236d1b177735e8022af8384892046dfdaacc
+--- /dev/null
++++ b/vendure-compat.cjs
+@@ -0,0 +1,3 @@
++const tar = require('./dist/commonjs/server/index.min.js');
++const { create, extract, list } = require('./vendure-node-streams.cjs')(tar);
++module.exports = { ...tar, create, c: create, extract, x: extract, list, t: list };
+diff --git a/vendure-compat.d.cts b/vendure-compat.d.cts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c47c17744709882bee380d8282ba31965ba99ea2
+--- /dev/null
++++ b/vendure-compat.d.cts
+@@ -0,0 +1,2 @@
++export * from './dist/commonjs/server/index.js';
++export { create, c, extract, x, list, t } from './vendure-compat-types.cjs';
+diff --git a/vendure-compat.d.mts b/vendure-compat.d.mts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f1f884e3c621f4cad421e6d0bbd6ff7fc12dd0c
+--- /dev/null
++++ b/vendure-compat.d.mts
+@@ -0,0 +1,2 @@
++export * from './dist/esm/server/index.js';
++export { create, c, extract, x, list, t } from './vendure-compat-types.cjs';
+diff --git a/vendure-compat.mjs b/vendure-compat.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..65e7ed38eaeadbc70cb5d2d4fe6eed69cac4d219
+--- /dev/null
++++ b/vendure-compat.mjs
+@@ -0,0 +1,5 @@
++export * from './dist/esm/server/index.min.js';
++import * as tar from './dist/esm/server/index.min.js';
++import commands from './vendure-node-streams.cjs';
++const { create, extract, list } = commands(tar);
++export { create, create as c, extract, extract as x, list, list as t };
+diff --git a/vendure-node-streams.cjs b/vendure-node-streams.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f52065004e74dde432279f791739be3cfa88de2b
+--- /dev/null
++++ b/vendure-node-streams.cjs
+@@ -0,0 +1,62 @@
++// Vendure's Node-stream interface for the locked Lerna, pacote and node-gyp.
++const { PassThrough, Readable, Writable } = require('node:stream');
++
++function archiveSink(run) {
++    const input = new PassThrough();
++    // A tar reader may finish before its input (for example, trailing padding).
++    const chunks = input.iterator({ destroyOnReturn: false });
++    const completed = Promise.resolve().then(() => run(chunks));
++    const sink = new Writable({
++        write(chunk, encoding, next) {
++            input.write(chunk, encoding, next);
++        },
++        final(next) {
++            input.end();
++            // node-gyp's pipeline must settle after the extracted files are closed.
++            completed.then(() => next(), next);
++        },
++        destroy(error, next) {
++            input.destroy(error);
++            next(error);
++        },
++    });
++    input.on('error', error => sink.destroy(error));
++    completed.then(() => input.resume(), error => sink.destroy(error));
++    // pacote observes the legacy end event after extraction succeeds.
++    sink.once('finish', () => sink.emit('end'));
++    return sink;
++}
++
++function commands(tar) {
++    function command(name, options, files, callback) {
++        if (Array.isArray(options)) {
++            files = options;
++            options = {};
++        }
++        if (typeof files === 'function') {
++            callback = files;
++            files = undefined;
++        }
++        const opt = Object.assign(Object.create(null), options);
++        const file = opt.file ?? opt.f;
++        if (opt.sync) {
++            if (callback) throw new TypeError('Callback is unsupported for synchronous tar commands');
++            if (!file && !opt.input) throw new TypeError('Use the named sync tar API without a file');
++            return tar[name + 'Sync'](opt, files);
++        }
++        if (callback && !file) throw new TypeError('A tar callback requires a file');
++        if (file || opt.input !== undefined) {
++            const result = tar[name](opt, files);
++            return callback ? result.then(() => callback(), callback) : result;
++        }
++        if (name === 'create') return Readable.fromWeb(tar.create(opt, files));
++        return archiveSink(input => tar[name]({ ...opt, input }, files));
++    }
++
++    return {
++        create: (...args) => command('create', ...args),
++        list: (...args) => command('list', ...args),
++        extract: (...args) => command('extract', ...args),
++    };
++}
++module.exports = commands;

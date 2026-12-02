@@ -3,13 +3,18 @@ import fs from 'fs-extra';
 import Handlebars from 'handlebars';
 import { EventEmitter } from 'node:events';
 import { Socket, createServer, type Server } from 'node:net';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { buffer } from 'node:stream/consumers';
+import { gzipSync } from 'node:zlib';
+import { pack } from 'tar-fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { registerEscapeSingleHelper } from './gather-user-responses';
 import {
     checkNodeVersion,
     detectPackageManager,
+    downloadAndExtractStorefront,
     findAvailablePort,
     getInstallCommand,
     getMonorepoRootPackageJson,
@@ -27,6 +32,38 @@ import {
 } from './helpers';
 import { log } from './logger';
 import { PackageManager } from './types';
+
+describe('downloadAndExtractStorefront', () => {
+    it('extracts a gzip starter without its GitHub directory prefix or leftover downloads', async () => {
+        const root = await fs.mkdtemp(path.join(tmpdir(), 'vendure-starter-'));
+        const target = path.join(root, 'storefront');
+        try {
+            await fs.outputFile(path.join(root, 'repo-main', 'src', 'index.ts'), 'export {};');
+            const archive = await buffer(pack(root, { entries: ['repo-main'] }));
+            vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(new Uint8Array(gzipSync(archive))));
+            await downloadAndExtractStorefront(target);
+            expect(await fs.readFile(path.join(target, 'src', 'index.ts'), 'utf8')).toBe('export {};');
+            expect((await fs.readdir(root)).sort()).toEqual(['repo-main', 'storefront']);
+        } finally {
+            vi.restoreAllMocks();
+            await fs.remove(root);
+        }
+    });
+
+    it('removes the temporary download when GitHub returns an error', async () => {
+        const root = await fs.mkdtemp(path.join(tmpdir(), 'vendure-starter-'));
+        try {
+            vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 503 }));
+            await expect(downloadAndExtractStorefront(path.join(root, 'storefront'))).rejects.toThrow(
+                'Failed to download storefront: 503',
+            );
+            expect(await fs.readdir(root)).toEqual([]);
+        } finally {
+            vi.restoreAllMocks();
+            await fs.remove(root);
+        }
+    });
+});
 
 // Replace the project's logger with a spy so we can assert on warning calls
 // without coupling to its console-printing behaviour.

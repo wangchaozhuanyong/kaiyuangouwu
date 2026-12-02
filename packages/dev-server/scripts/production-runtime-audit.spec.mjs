@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { Readable } from 'node:stream';
+import { buffer } from 'node:stream/consumers';
+import { pipeline } from 'node:stream/promises';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import semver from 'semver';
+import { create } from 'tar';
 import './security-advisory-access.spec.mjs';
 import './security-http-regressions.spec.mjs';
 import './security-vendors.spec.mjs';
@@ -18,6 +24,41 @@ import {
     runBunAudit,
     writeBunAuditEvidence,
 } from './production-runtime-audit.mjs';
+
+void test('GraphQL subscription consumers resolve their supported and patched ws versions', async () => {
+    const { createRequire } = await import('node:module');
+    const load = createRequire(import.meta.url);
+    for (const [consumer, range] of [
+        ['@nestjs/graphql', '^8.23.0'],
+        ['subscriptions-transport-ws', '^7.5.14'],
+    ]) {
+        const fromConsumer = createRequire(load.resolve(consumer));
+        const { version } = fromConsumer('ws/package.json');
+        assert.ok(semver.satisfies(version, range), `${consumer} resolved ws@${version}, expected ${range}`);
+    }
+});
+
+void test('tar Node streams pack, list and finish extracting package files', async t => {
+    const { createRequire } = await import('node:module');
+    const tar = createRequire(import.meta.url)('tar');
+    const root = await mkdtemp(path.join(tmpdir(), 'vendure-tar-streams-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const destination = await mkdtemp(path.join(root, 'unpacked-'));
+    const contents = Buffer.alloc(256 * 1024, 0x61);
+    await writeFile(path.join(root, 'fixture.txt'), contents);
+
+    const packed = create({ cwd: root, prefix: 'package/', gzip: true }, ['fixture.txt']);
+    assert.equal(typeof packed.pipe, 'function');
+    const archive = await buffer(packed);
+    const entries = [];
+    await pipeline(Readable.from([archive]), tar.t({ onentry: entry => entries.push(entry.path) }));
+    assert.deepEqual(entries, ['package/fixture.txt']);
+
+    const unpack = tar.x({ cwd: destination, strip: 1 });
+    const onEnd = once(unpack, 'end').then(() => readFile(path.join(destination, 'fixture.txt')));
+    const [written] = await Promise.all([onEnd, pipeline(Readable.from([archive]), unpack)]);
+    assert.deepEqual(written, contents);
+});
 
 void test('retired sprintf dependency has no audit exception and cannot reappear', async () => {
     const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
