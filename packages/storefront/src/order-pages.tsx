@@ -1774,26 +1774,28 @@ function OrderCard({
                         <strong className="order-summary-title" title={firstLineName}>
                             {firstLineName}
                         </strong>
-                        <small>
-                            {isZh
-                                ? `共 ${order.totalQuantity} 件`
-                                : `${order.totalQuantity} ${order.totalQuantity === 1 ? 'item' : 'items'}`}
-                            {order.lines.length > 1
-                                ? isZh
-                                    ? ` · ${order.lines.length} 种商品`
-                                    : ` · ${order.lines.length} products`
-                                : ''}
-                        </small>
-                        <span className="order-summary-total">
-                            <small>{totalLabel}</small>
-                            <strong>{formatMoney(order.totalWithTax, order.currencyCode, locale)}</strong>
+                        <span className="order-summary-meta">
+                            <span>
+                                {isZh
+                                    ? `共 ${order.totalQuantity} 件`
+                                    : `${order.totalQuantity} ${order.totalQuantity === 1 ? 'item' : 'items'}`}
+                                {order.lines.length > 1
+                                    ? isZh
+                                        ? ` · ${order.lines.length} 种商品`
+                                        : ` · ${order.lines.length} products`
+                                    : ''}
+                            </span>
+                            {formattedTime && (
+                                <time dateTime={order.orderPlacedAt ?? undefined}>{formattedTime}</time>
+                            )}
                         </span>
                     </span>
                 </button>
                 <footer className="order-summary-footer">
-                    <time className="desktop-order-date" dateTime={order.orderPlacedAt ?? undefined}>
-                        {formattedTime}
-                    </time>
+                    <span className="order-summary-total">
+                        <small>{totalLabel}</small>
+                        <strong>{formatMoney(order.totalWithTax, order.currencyCode, locale)}</strong>
+                    </span>
                     <div className="order-summary-actions">
                         <button type="button" className="tertiary-action" onClick={onOpen}>
                             {isZh ? '查看详情' : 'Details'}

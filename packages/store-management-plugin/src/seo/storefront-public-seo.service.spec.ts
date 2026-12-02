@@ -4,6 +4,7 @@ import 'reflect-metadata';
 import type { StoreCommerceConfiguration } from '../types';
 import { ServiceUnavailableException } from '@nestjs/common';
 import {
+    Collection,
     CurrencyCode,
     LanguageCode,
     Product,
@@ -17,7 +18,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { StoreProfile } from '../entities/store-profile.entity';
 
 import { StorefrontPublicSeoService, type StorefrontPublicSeoInitial } from './storefront-public-seo.service';
-import { defaultStorefrontSeoSettings, publicStorefrontSeoSettings } from './storefront-seo.contract';
+import {
+    defaultStorefrontSeoDocument,
+    defaultStorefrontSeoSettings,
+    publicStorefrontSeoSettings,
+} from './storefront-seo.contract';
 
 function fixture(languageCode = LanguageCode.en, commerce?: Partial<StoreCommerceConfiguration>) {
     const host = 'synthetic-store.invalid';
@@ -49,11 +54,13 @@ function fixture(languageCode = LanguageCode.en, commerce?: Partial<StoreCommerc
             translations: [{ languageCode: LanguageCode.en, name: 'Bed', description: 'Solid wood bed.' }],
         }),
     };
+    const collections = { findOne: vi.fn() };
     const connection = {
         getRepository: vi.fn((_ctx: RequestContext, entity: unknown) => {
             if (entity === StoreDomain) return domains;
             if (entity === StoreProfile) return profiles;
             if (entity === Product) return products;
+            if (entity === Collection) return collections;
             throw new Error('Unexpected repository');
         }),
     };
@@ -104,6 +111,7 @@ function fixture(languageCode = LanguageCode.en, commerce?: Partial<StoreCommerc
         seo,
         domains,
         profiles,
+        collections,
         pages,
         content,
         page,
@@ -354,6 +362,46 @@ describe('public Product structured data', () => {
         expect(product).toHaveProperty('offers.price', '125.00');
         expect(product).not.toHaveProperty('offers.shippingDetails');
         expect(product).not.toHaveProperty('offers.hasMerchantReturnPolicy');
+    });
+});
+
+describe('public category guide metadata', () => {
+    function catalogFixture(description: string) {
+        const test = fixture();
+        test.page.request = { kind: 'catalog', path: '/category', input: { collectionId: 'child' } };
+        test.collections.findOne.mockResolvedValue({
+            parentId: 'parent',
+            channels: [{ id: test.ctx.channelId }],
+            translations: [{ languageCode: LanguageCode.en, name: 'Child category', description }],
+        });
+        return test;
+    }
+
+    it.each([
+        ['Compact sizes.', 'Compact sizes.'],
+        ['Compact sizes.\n\n## Buying advice\nChoose by height.', 'Compact sizes.'],
+        ['', 'Use the smaller size.'],
+    ])('keeps guide markup and FAQs out of the snippet for %j', async (intro, snippet) => {
+        const test = catalogFixture(`${intro}\n\n## FAQ\n### Which size?\nUse the smaller size.`);
+        const { seo } = await test.service.enrich(test.ctx, test.host, test.page);
+        expect(seo?.description).toBe(snippet);
+        expect(seo?.structuredData.find(item => item['@type'] === 'FAQPage')).toMatchObject({
+            mainEntity: [{ name: 'Which size?', acceptedAnswer: { text: 'Use the smaller size.' } }],
+        });
+    });
+
+    it('only looks up the selected child and preserves a published description override', async () => {
+        const test = catalogFixture('');
+        test.seo.publishedRecord.mockResolvedValue({
+            version: 2,
+            payload: { ...defaultStorefrontSeoDocument('COLLECTION'), description: 'Edited child snippet.' },
+        });
+        const { seo } = await test.service.enrich(test.ctx, test.host, test.page);
+        expect(test.collections.findOne).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ where: { id: 'child', isPrivate: false } }),
+        );
+        expect(seo?.description).toBe('Edited child snippet.');
+        expect(seo?.structuredData.some(item => item['@type'] === 'FAQPage')).toBe(false);
     });
 });
 

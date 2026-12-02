@@ -1,46 +1,82 @@
-import { ChevronDown } from 'lucide-react';
+import { BookOpen, ChevronDown } from 'lucide-react';
 
-import { parseCollectionDescription } from '../../../storefront-content-plugin/src/shared/collection-faq';
+import { parseCollectionGuide } from '../../../storefront-content-plugin/src/shared/collection-faq';
 import { ContentText } from '../../../storefront-content-plugin/src/shared/content-text';
-import { sanitizeProductDescription } from '../rich-text';
+import { productDescriptionText, sanitizeProductDescription } from '../rich-text';
 import { type StorefrontLanguage } from '../types';
 
 import '../styles/category-intro.css';
 
-export function CategoryIntro({
-    description,
+export function categoryGuideContent(description: string | null | undefined, language: StorefrontLanguage) {
+    const { overview: lead, title, body, faq } = parseCollectionGuide(description);
+    const leadHtml = sanitizeProductDescription(lead, { textOnly: true });
+    const plain = productDescriptionText(`<div>${leadHtml}</div>`);
+    const firstBlock = leadHtml.split(/<br\s*\/?>|<\/(?:p|div|li|h[1-6])>/i, 1)[0];
+    const firstLine = productDescriptionText(`<div>${firstBlock}</div>`) || plain;
+    const sentence = title ? plain : (firstLine.match(/^.*?(?:[。！？]|[.!?](?=\s|$)|$)/u)?.[0] ?? '');
+    const limit = language === 'zh' ? 72 : 150;
+    const characters = Array.from(sentence);
+    const summary =
+        characters.length <= limit
+            ? sentence
+            : characters
+                  .slice(0, limit - 1)
+                  .join('')
+                  .trimEnd() + '…';
+
+    // Keep the original copy available when an excerpt is shortened or contains authored markup.
+    let remaining = lead;
+    if (lead.startsWith(summary) && summary) {
+        remaining = lead.slice(summary.length).trimStart();
+    } else if (firstLine === summary && /^<p>[^<]*<\/p>/i.test(lead)) {
+        remaining = lead.replace(/^<p>[^<]*<\/p>/i, '').trimStart();
+    } else if (plain === summary && !/<(?:a|li|table)\b/i.test(leadHtml)) {
+        remaining = '';
+    }
+    const bodyHtml = sanitizeProductDescription([remaining, body].filter(Boolean).join('\n\n'), {
+        textOnly: true,
+    });
+    return {
+        summary,
+        title,
+        html: bodyHtml && productDescriptionText(`<div>${bodyHtml}</div>`) ? bodyHtml : undefined,
+        faq,
+    };
+}
+
+export function CategoryGuide({
+    content: { title, html, faq },
+    categoryName,
     language,
 }: {
-    description: string | null | undefined;
+    content: ReturnType<typeof categoryGuideContent>;
+    categoryName: string;
     language: StorefrontLanguage;
 }) {
-    const { intro, faq } = parseCollectionDescription(description);
-    const html = sanitizeProductDescription(intro, { textOnly: true });
-    if (!html.trim() && !faq.length) return null;
-
-    const title = language === 'zh' ? '分类说明' : 'Category overview';
+    if (!html && !faq.length) return null;
     return (
-        <section className="category-intro" aria-label={title}>
-            {html.trim() && (
-                <div className="category-intro-copy">
-                    <h2 className="type-section">{title}</h2>
-                    <ContentText html={html} />
-                </div>
-            )}
-            {faq.length > 0 && (
-                <div className="category-faq">
-                    <h2 className="type-section">{language === 'zh' ? '常见问题' : 'FAQ'}</h2>
-                    {faq.map(item => (
-                        <details key={item.question}>
-                            <summary className="type-label">
-                                {item.question}
-                                <ChevronDown size={16} aria-hidden="true" />
-                            </summary>
-                            <p className="type-body">{item.answer}</p>
-                        </details>
-                    ))}
-                </div>
-            )}
-        </section>
+        <details className="category-guide">
+            <summary className="type-label">
+                <BookOpen aria-hidden="true" size={18} />
+                <span>
+                    {title ||
+                        (language === 'zh' ? `${categoryName}怎么选？` : `${categoryName} buying guide`)}
+                </span>
+                <ChevronDown className="category-guide-chevron" aria-hidden="true" size={16} />
+            </summary>
+            <div className="category-guide-body">
+                {html && <ContentText html={html} />}
+                {faq.length > 0 && (
+                    <dl className="category-faq">
+                        {faq.map(item => (
+                            <div key={item.question}>
+                                <dt className="type-label">{item.question}</dt>
+                                <dd>{item.answer}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+            </div>
+        </details>
     );
 }
