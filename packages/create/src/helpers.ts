@@ -4,16 +4,17 @@ import fs from 'fs-extra';
 import Handlebars from 'handlebars';
 import { execFile, execFileSync, execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream } from 'node:fs';
 import { Socket } from 'node:net';
 import { platform } from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
+import { createGunzip } from 'node:zlib';
 import pc from 'picocolors';
 import semver from 'semver';
-import * as tar from 'tar';
+import { extract } from 'tar-fs';
 
 import {
     CONCURRENTLY_VERSION,
@@ -1020,7 +1021,8 @@ export function resolvePackageRootDir(packageName: string, rootDir: string) {
  */
 export async function downloadAndExtractStorefront(targetDir: string): Promise<void> {
     const tarballUrl = `https://api.github.com/repos/${STOREFRONT_REPO}/tarball/${STOREFRONT_BRANCH}`;
-    const tempTarPath = path.join(targetDir, '..', 'storefront-temp.tar.gz');
+    const tempDir = await fs.mkdtemp(path.join(path.dirname(targetDir), '.vendure-storefront-'));
+    const tempTarPath = path.join(tempDir, 'starter.tar.gz');
 
     try {
         // Fetch the tarball from GitHub. A token (e.g. in CI) raises the rate limit.
@@ -1045,22 +1047,11 @@ export async function downloadAndExtractStorefront(targetDir: string): Promise<v
         // Create target directory
         await fs.ensureDir(targetDir);
 
-        // Extract the tarball
-        await tar.extract({
-            file: tempTarPath,
-            cwd: targetDir,
-            strip: 1, // Remove the top-level directory from the archive
-        });
-
-        // Clean up temp file
-        await fs.remove(tempTarPath);
-    } catch (error) {
-        // Clean up on error
-        await fs.remove(tempTarPath).catch(() => {
-            // eslint-disable-next-line
-            console.error(error);
-        });
-        throw error;
+        // Unwrap GitHub's repository directory and keep the local user's ownership.
+        const extractionOptions = { strip: 1, chown: false };
+        await pipeline(createReadStream(tempTarPath), createGunzip(), extract(targetDir, extractionOptions));
+    } finally {
+        await fs.remove(tempDir);
     }
 }
 
