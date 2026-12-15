@@ -15,10 +15,19 @@ import {
     UserMinus,
     UserRound,
 } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ChangeEvent, type ComponentProps, type FormEvent } from 'react';
+import {
+    useEffect,
+    useId,
+    useRef,
+    useState,
+    type ChangeEvent,
+    type ComponentProps,
+    type FormEvent,
+} from 'react';
 
 import { useDesktopLayout } from '../../desktop-layout';
-import { Sheet, Subpage, SubpageBody } from '../../storefront-ui/page-shell';
+import { Sheet, SubpageBody } from '../../storefront-ui/page-shell';
+import { StandaloneToolHeader } from '../../storefront-ui/standalone-tool-header';
 
 import './mdac.css';
 import { MdacFieldHelp } from './field-help';
@@ -853,29 +862,27 @@ export function MdacPage({
         </p>
     );
     return (
-        <Subpage
-            className={step === 2 ? 'mdac-page mdac-review-page' : 'mdac-page'}
-            title={t('马来西亚入境卡', 'Malaysia arrival card')}
-            language={language}
-            onBack={onBack}
-            back={onBack ? undefined : <></>}
-            titleIcon={
-                <>
-                    <Flower2 size={22} />
-                    {storeName && <b className="mdac-brand">{storeName}</b>}
-                </>
-            }
-            action={
-                step === 2 ? (
-                    <span className="mdac-review-header-actions">
-                        <span className="mdac-review-progress-desktop">{progress}</span>
-                        {languageButton}
-                    </span>
-                ) : (
-                    languageButton
-                )
-            }
-        >
+        <main className={step === 2 ? 'page subpage mdac-page mdac-review-page' : 'page subpage mdac-page'}>
+            <StandaloneToolHeader
+                icon={<Flower2 />}
+                title={t('马来西亚入境卡', 'Malaysia arrival card')}
+                subtitle={
+                    storeName ||
+                    t('免登录填写，资料保存在本机浏览器', 'Guest access. Details stay in this browser.')
+                }
+                headingAs="strong"
+                language={language}
+                actions={
+                    step === 2 ? (
+                        <span className="mdac-review-header-actions">
+                            <span className="mdac-review-progress-desktop">{progress}</span>
+                            {languageButton}
+                        </span>
+                    ) : (
+                        languageButton
+                    )
+                }
+            />
             <SubpageBody className="mdac-body" lang={language}>
                 <header className="mdac-heading">
                     {step === 2 && <div className="mdac-review-progress-mobile">{progress}</div>}
@@ -1376,6 +1383,6 @@ export function MdacPage({
                     </Sheet>
                 )}
             </SubpageBody>
-        </Subpage>
+        </main>
     );
 }

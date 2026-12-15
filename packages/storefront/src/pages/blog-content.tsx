@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, BookOpen, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Newspaper, Search } from 'lucide-react';
 import { type FormEvent, type MouseEvent, type ReactNode } from 'react';
 
 import {
@@ -12,12 +12,12 @@ import {
     type BlogPublishedArticle,
 } from '../../../storefront-content-plugin/src/shared/news-blog';
 import { publicLocalizedHref } from '../../../storefront-content-plugin/src/shared/public-page-data';
-import { PageBackLink } from '../components/common/page-back-link';
 import { interceptContentNavigation } from '../content-target-href';
 import { languageCodeFor } from '../i18n';
 import { SafeImage } from '../safe-image';
 import { routeHref, type RouteState } from '../storefront-router';
-import { SubHeader, SubpageBody } from '../storefront-ui/page-shell';
+import { SubpageBody } from '../storefront-ui/page-shell';
+import { StandaloneToolHeader } from '../storefront-ui/standalone-tool-header';
 import '../styles/blog.css';
 import { type StorefrontLanguage } from '../types';
 
@@ -223,22 +223,32 @@ export function BlogContent({
         const backRoute = article
             ? blogArticleBackRoute(input, language, article.category)
             : blogListBackRoute(language);
-        const backLabel = article ? t.backToBlog : backToSource ? t.back : t.backToServices;
         return (
             <main
                 className={article ? 'page subpage blog-page blog-detail-page' : 'page subpage blog-page'}
                 aria-label={article?.title ?? page.title}
             >
-                <SubHeader
+                <StandaloneToolHeader
+                    icon={<Newspaper />}
                     title={article ? (article.skill ? t.skill : t.article) : t.blog}
-                    language={language}
-                    back={
-                        <PageBackLink
-                            {...link(routeHref(backRoute), onReturn && (() => onReturn(backRoute)))}
-                            label={backLabel}
-                        />
+                    subtitle={
+                        language === 'zh'
+                            ? 'AI 资讯、实用指南与 Skill 推荐'
+                            : 'AI news, practical guides, and recommended Skills'
                     }
-                    backLabel={backLabel}
+                    headingAs={article ? 'strong' : 'h1'}
+                    language={language}
+                    actions={
+                        article ? (
+                            <a
+                                className="standalone-masthead-btn"
+                                {...link(routeHref(backRoute), onReturn && (() => onReturn(backRoute)))}
+                            >
+                                <ArrowLeft aria-hidden="true" />
+                                <span>{t.backToBlog}</span>
+                            </a>
+                        ) : undefined
+                    }
                 />
                 <SubpageBody>{content}</SubpageBody>
             </main>

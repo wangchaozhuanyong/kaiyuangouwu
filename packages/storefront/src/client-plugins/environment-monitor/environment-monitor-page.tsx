@@ -17,6 +17,7 @@ import {
     LoaderCircle,
     RotateCcw,
     ScanLine,
+    ShieldCheck,
     TriangleAlert,
 } from 'lucide-react';
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react';
@@ -31,7 +32,8 @@ import { languageCodeFor } from '../../i18n';
 import { OverlayHost } from '../../overlay-host';
 import { usePageRouteCommit } from '../../page-readiness';
 import { storefrontQueryKeys } from '../../query-client';
-import { SubHeader, SubpageBody } from '../../storefront-ui/page-shell';
+import { SubpageBody } from '../../storefront-ui/page-shell';
+import { StandaloneToolHeader } from '../../storefront-ui/standalone-tool-header';
 
 import { checkFollowUp, checks, type Copy, faqs, type IconName } from './content';
 import {
@@ -177,7 +179,7 @@ export function EnvironmentMonitorPage({
     marketScope,
     customerId,
     language,
-    onBack,
+    onToggleLanguage,
     collect = collectBrowserReport,
     observeNetwork = readBrowserNetworkAddresses,
     localeSettings,
@@ -188,6 +190,7 @@ export function EnvironmentMonitorPage({
     customerId?: string;
     language: StorefrontLanguage;
     onBack?: () => void;
+    onToggleLanguage?: () => void;
     standaloneLanguageControl?: ReactNode;
     collect?: (options?: CollectOptions) => Promise<BrowserReport>;
     observeNetwork?: (signal?: AbortSignal) => Promise<BrowserNetworkAddresses>;
@@ -641,15 +644,15 @@ export function EnvironmentMonitorPage({
                 className="page subpage environment-monitor-page environment-monitor"
                 data-running={running}
             >
-                <SubHeader
+                <StandaloneToolHeader
+                    icon={<ShieldCheck />}
                     title={t('环境检测', 'Environment check')}
+                    subtitle={t('Claude 网络与浏览器环境检测', 'Claude network & browser environment check')}
                     language={language}
-                    onBack={onBack}
-                    back={onBack ? undefined : false}
-                    backLabel={t('返回上一层', 'Back')}
-                    action={
+                    onToggleLanguage={onToggleLanguage ?? localeSettings?.onToggleLanguage}
+                    actions={
                         standaloneLanguageControl ??
-                        (localeSettings ? (
+                        (!onToggleLanguage && localeSettings ? (
                             <LocalePreferencesTrigger
                                 language={language}
                                 currencyCode={localeSettings.currencyCode}

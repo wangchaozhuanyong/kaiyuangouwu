@@ -27,7 +27,8 @@ import type { BatchImportErrorCode } from './batch-parser';
 import './two-factor-page.css';
 import type { TwoFactorAccount } from './types';
 
-import { Sheet, Subpage } from '../../storefront-ui/page-shell';
+import { Sheet } from '../../storefront-ui/page-shell';
+import { StandaloneToolHeader } from '../../storefront-ui/standalone-tool-header';
 
 import { getAnonymousTwoFactorOwnerId } from './anonymous-owner';
 import { MAX_BATCH_CHARACTERS, parseBatchImport } from './batch-parser';
@@ -40,6 +41,7 @@ interface TwoFactorPageProps {
     customer: ActiveCustomer | null;
     language: StorefrontLanguage;
     onBack?: () => void;
+    onToggleLanguage?: () => void;
     onSignIn: () => void;
     onNotify: (message: string) => void;
     standalone?: boolean;
@@ -53,7 +55,7 @@ export function TwoFactorPage(props: Readonly<TwoFactorPageProps>) {
 function TwoFactorPageSession({
     customer,
     language,
-    onBack,
+    onToggleLanguage,
     onNotify,
     standalone,
     standaloneNotice,
@@ -341,43 +343,51 @@ function TwoFactorPageSession({
     };
 
     return (
-        <Subpage
-            title={copy.title}
-            titleIcon={standalone ? <KeyRound /> : undefined}
-            language={language}
-            onBack={onBack}
-            className={standalone ? 'standalone-tool-page two-factor-page' : 'two-factor-page'}
-            back={onBack ? undefined : false}
-            action={
-                standalone ? (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setShowQuickDescription(true);
-                            document.getElementById('two-factor-help')?.scrollIntoView({ block: 'nearest' });
-                        }}
-                    >
-                        <CircleHelp aria-hidden="true" />
-                        {isZh ? '使用说明' : 'Help'}
-                    </button>
-                ) : undefined
+        <main
+            className={
+                standalone
+                    ? 'page subpage standalone-tool-page two-factor-page'
+                    : 'page subpage two-factor-page'
             }
         >
-            {standalone && (
-                <div className="standalone-tool-heading">
-                    <div>
-                        <h1>{isZh ? '动态码工作台' : 'Authenticator'}</h1>
-                        <p>
-                            {isZh
-                                ? '在此设备上生成验证码，也可以保存常用账号。'
-                                : 'Generate verification codes on this device and keep your accounts together.'}
-                        </p>
-                        {standaloneNotice && <p role="status">{standaloneNotice}</p>}
-                    </div>
-                    <div className="two-factor-period">
-                        <span>{isZh ? '更新周期' : 'Interval'}</span>
-                        <strong>30 s</strong>
-                    </div>
+            <StandaloneToolHeader
+                icon={<KeyRound />}
+                title={copy.title}
+                subtitle={
+                    isZh
+                        ? '密钥不上传，在当前浏览器本地生成'
+                        : 'Generate codes locally without uploading secrets'
+                }
+                language={language}
+                onToggleLanguage={onToggleLanguage}
+                actions={
+                    <>
+                        <span
+                            className="standalone-masthead-pill"
+                            aria-label={isZh ? '每 30 秒刷新' : '30s interval'}
+                        >
+                            <Clock3 aria-hidden="true" />
+                            30s
+                        </span>
+                        <button
+                            type="button"
+                            className="standalone-masthead-btn"
+                            onClick={() => {
+                                setShowQuickDescription(true);
+                                document
+                                    .getElementById('two-factor-help')
+                                    ?.scrollIntoView({ block: 'nearest' });
+                            }}
+                        >
+                            <CircleHelp aria-hidden="true" />
+                            <span>{isZh ? '使用说明' : 'Help'}</span>
+                        </button>
+                    </>
+                }
+            />
+            {standaloneNotice && (
+                <div className="standalone-tool-notice" role="status">
+                    {standaloneNotice}
                 </div>
             )}
             <div
@@ -982,7 +992,7 @@ function TwoFactorPageSession({
                     </div>
                 </Sheet>
             ) : null}
-        </Subpage>
+        </main>
     );
 }
 

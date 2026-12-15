@@ -9,8 +9,8 @@ import {
     CircleAlert,
     ClipboardPaste,
     Clock3,
+    CreditCard,
     Headphones,
-    Languages,
     Search,
     ShieldCheck,
     ShoppingBag,
@@ -28,7 +28,8 @@ import { usePageLoadingState, usePageReadiness } from '../../page-readiness';
 import { storefrontQueryKeys } from '../../query-client';
 import { shopAbuseFailure } from '../../shop-abuse-failure';
 import { StorefrontDisplayError, storefrontErrorCode, storefrontErrorMessage } from '../../storefront-errors';
-import { Sheet, SubHeader, SubpageBody } from '../../storefront-ui/page-shell';
+import { Sheet, SubpageBody } from '../../storefront-ui/page-shell';
+import { StandaloneToolHeader } from '../../storefront-ui/standalone-tool-header';
 import { type CollectionSummary, type StorefrontContentBlock, type StorefrontLanguage } from '../../types';
 
 import {
@@ -782,35 +783,30 @@ export function GptRechargePage({
     return (
         <main className="page subpage gpt-recharge-page" data-standalone={standalone || undefined}>
             {standalone ? (
-                <header className="gpt-recharge-portal-header">
-                    <div className="gpt-recharge-portal-identity">
-                        <span className="gpt-recharge-portal-mark" aria-hidden="true" />
-                        <div>
-                            <strong>{t('兑换服务中心', 'Redemption center')}</strong>
-                            <span>{t('第三方订阅充值服务', 'Independent subscription service')}</span>
-                        </div>
-                    </div>
-                    {sections}
-                    {onToggleLanguage && (
-                        <button
-                            className="gpt-recharge-portal-language"
-                            onClick={onToggleLanguage}
-                            type="button"
-                            lang={language === 'zh' ? 'en' : 'zh'}
-                        >
-                            <Languages size={17} aria-hidden="true" />
-                            {t('English', '中文')}
-                        </button>
-                    )}
-                </header>
+                <StandaloneToolHeader
+                    className="gpt-recharge-portal-header"
+                    icon={<CreditCard />}
+                    title={t('兑换服务中心', 'Redemption center')}
+                    subtitle={t('第三方订阅充值服务', 'Independent subscription service')}
+                    headingAs="strong"
+                    center={sections}
+                    language={language}
+                    onToggleLanguage={onToggleLanguage}
+                />
             ) : (
                 <>
-                    <SubHeader
+                    <StandaloneToolHeader
+                        icon={<CreditCard />}
                         title={t('充值中心', 'Recharge center')}
+                        subtitle={t(
+                            '验证兑换码，为你的 ChatGPT 账号充值并查询结果',
+                            'Redeem your code and check your recharge status',
+                        )}
+                        headingAs="strong"
+                        center={sections}
                         language={language}
-                        onBack={onBack}
-                        actionVisibility="mobile"
-                        action={
+                        onToggleLanguage={localePreferences?.onToggleLanguage}
+                        actions={
                             localePreferences && (
                                 <LocalePreferencesTrigger
                                     language={language}
@@ -822,7 +818,6 @@ export function GptRechargePage({
                         }
                     />
                     <div className="gpt-recharge-intro">
-                        {sections}
                         <button
                             type="button"
                             className="gpt-recharge-more"

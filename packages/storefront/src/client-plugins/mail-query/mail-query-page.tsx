@@ -1,9 +1,18 @@
 /* eslint-disable import/order, max-len -- Bilingual copy and clean relative types are intentional. */
-import { ChevronDown, CircleHelp, Clipboard, Clock3, Mail, RefreshCw, Search, X } from 'lucide-react';
+import {
+    ChevronDown,
+    CircleHelp,
+    Clipboard,
+    Clock3,
+    Mail,
+    RefreshCw,
+    RotateCcw,
+    Search,
+    X,
+} from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { PageBackButton } from '../../components/common/page-back-button';
 import { createDeferredContentReveal } from '../../content-reveal';
-import { SubHeader } from '../../storefront-ui/page-shell';
+import { StandaloneToolHeader } from '../../storefront-ui/standalone-tool-header';
 
 import type { IcloudQueryResult, ShopApi } from '../../api';
 import type { MailStreamStatus } from '../../api/mail-events';
@@ -85,6 +94,7 @@ export interface MailQueryPageProps {
     brandingName?: string;
     language?: StorefrontLanguage;
     onBack?: () => void;
+    onToggleLanguage?: () => void;
     onNavigate?: (route: RouteState) => void;
     onNotify?: (message: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
     initialCode?: string;
@@ -96,7 +106,7 @@ export function MailQueryPage({
     marketCode,
     customerId,
     language = 'zh',
-    onBack,
+    onToggleLanguage,
     onNavigate,
     initialCode,
     standalone = false,
@@ -208,16 +218,6 @@ export function MailQueryPage({
         },
         [isZh, showToast],
     );
-
-    const handleBackClick = useCallback(() => {
-        if (onBack) {
-            onBack();
-        } else if (onNavigate) {
-            onNavigate({ name: 'services' });
-        } else {
-            window.location.href = '/services';
-        }
-    }, [onBack, onNavigate]);
 
     const handleClear = useCallback(() => {
         setInputCode('');
@@ -691,24 +691,33 @@ export function MailQueryPage({
             data-mail-view={result ? 'results' : 'query'}
             aria-label={isZh ? '邮箱查询服务' : 'Email lookup'}
         >
-            <SubHeader
+            <StandaloneToolHeader
+                icon={<Mail />}
                 title={isZh ? '邮箱查询服务' : 'Email lookup'}
-                titleIcon={standalone ? <Mail /> : undefined}
-                language={language}
-                back={
-                    standalone && !result && !onBack ? (
-                        false
-                    ) : (
-                        <PageBackButton
-                            onClick={result ? handleBackToQueryForm : handleBackClick}
-                            label={isZh ? '返回上一层' : 'Back'}
-                        />
-                    )
+                subtitle={
+                    isZh
+                        ? '输入专属查询码，实时查收验证码与邮件'
+                        : 'Enter your query code to view verification codes and emails'
                 }
-                action={
-                    standalone ? (
+                language={language}
+                onToggleLanguage={onToggleLanguage}
+                actions={
+                    result ? (
+                        <>
+                            {liveControls}
+                            <button
+                                type="button"
+                                className="standalone-masthead-btn"
+                                onClick={handleBackToQueryForm}
+                            >
+                                <RotateCcw aria-hidden="true" />
+                                <span>{isZh ? '重新查询' : 'New lookup'}</span>
+                            </button>
+                        </>
+                    ) : (
                         <button
                             type="button"
+                            className="standalone-masthead-btn"
                             onClick={() => {
                                 document
                                     .getElementById('mailQueryHelpTitle')
@@ -716,23 +725,11 @@ export function MailQueryPage({
                             }}
                         >
                             <CircleHelp aria-hidden="true" />
-                            {isZh ? '使用帮助' : 'Help'}
+                            <span>{isZh ? '使用帮助' : 'Help'}</span>
                         </button>
-                    ) : (
-                        liveControls
                     )
                 }
             />
-            {standalone && !result && (
-                <div className="standalone-tool-heading">
-                    <h1>{isZh ? '查收邮件与验证码' : 'Find your emails and verification codes'}</h1>
-                    <p>
-                        {isZh
-                            ? '输入专属查询码，即可查看收件结果。'
-                            : 'Enter your query code to view your inbox.'}
-                    </p>
-                </div>
-            )}
             <div className="subpage-body mail-query-layout">
                 <div className="mail-query-workspace">
                     {/* Query Form Card */}
