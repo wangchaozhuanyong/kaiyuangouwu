@@ -83,7 +83,7 @@ describe('finite media job queues', () => {
             expect(plans).toContainEqual({
                 path: 'preview/image.jpg',
                 preset: `storefront-detail-${width}`,
-                quality: 90,
+                quality: 82,
             });
         for (const kind of ['card', 'detail', 'hero', 'icon', 'thumbnail'] as const) {
             const source = responsiveImageSources('/assets/preview/image.jpg', kind);
@@ -112,7 +112,7 @@ describe('finite media job queues', () => {
         expect(plans.filter(plan => plan.preset.includes('icon')).map(plan => plan.quality)).toEqual([
             82, 82,
         ]);
-        expect(plans.filter(plan => !plan.preset.includes('icon')).every(plan => plan.quality === 90)).toBe(
+        expect(plans.filter(plan => !plan.preset.includes('icon')).every(plan => plan.quality === 82)).toBe(
             true,
         );
         expect(plans.some(plan => plan.preset.includes('placeholder'))).toBe(false);

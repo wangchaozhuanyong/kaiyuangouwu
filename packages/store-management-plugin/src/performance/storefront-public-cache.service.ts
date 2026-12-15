@@ -196,7 +196,7 @@ export class StorefrontPublicCacheService {
             options.onResolvedRevision?.(undefined);
             return this.loadUncached(loader);
         }
-        const ttl = Math.min(60_000, Math.max(1, ttlMs));
+        const ttl = Math.min(300_000, Math.max(1, ttlMs));
         const revision = await this.revision(ctx.channelId);
         const initialFallback = this.fallbackRevision;
         if (!revision && options.requireSharedRevision) throw this.unavailable();

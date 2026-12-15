@@ -4,7 +4,8 @@ import { createRequestSignal } from './api/helpers';
 // later lazy chunks vary by page and must not make the same build look newer.
 const VERSIONED_ASSET_PATH = /\/assets\/(?:index|public-page-bootstrap)-[^/?#]+\.(?:css|js)$/i;
 
-export const STOREFRONT_VERSION_CHECK_INTERVAL_MS = 60_000;
+export const STOREFRONT_VERSION_CHECK_INTERVAL_MS = 5 * 60_000;
+export const STOREFRONT_VERSION_MIN_CHECK_GAP_MS = 60_000;
 const STOREFRONT_VERSION_CHECK_TIMEOUT_MS = 5_000;
 
 export interface StorefrontVersionFetchOptions {

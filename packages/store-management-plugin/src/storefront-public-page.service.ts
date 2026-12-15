@@ -71,8 +71,8 @@ import { StorefrontBrandingShopResolver } from './storefront-branding.resolver';
 import { StorefrontRegionShopResolver } from './storefront-region.resolver';
 import { SystemAnnouncementService } from './system-announcement.service';
 
-const PAGE_TTL = 30_000;
-const BOOT_MEDIA_TTL = 60_000;
+const PAGE_TTL = 180_000;
+const BOOT_MEDIA_TTL = 300_000;
 type AuthMediaRoute = 'login' | 'register' | 'forgot-password';
 type PreparedBootMedia = Partial<Record<'login' | 'register', MediaDescriptor>>;
 class PublicPageAccessChangedError extends Error {}

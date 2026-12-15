@@ -138,9 +138,38 @@ describe('StorefrontUpdatePrompt', () => {
         await act(async () => vi.advanceTimersByTimeAsync(5_001));
         expect(requestSignal?.aborted).toBe(true);
         expect(host?.querySelector('[role="status"]')).toBeNull();
-        await act(async () => vi.advanceTimersByTimeAsync(54_999));
+        await act(async () => vi.advanceTimersByTimeAsync(294_999));
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(host?.textContent).toContain('发现新版本');
+    });
+
+    it('throttles repeated focus and visibility checks within the minimum cooldown window', async () => {
+        vi.useFakeTimers();
+        vi.spyOn(document, 'readyState', 'get').mockReturnValue('complete');
+        const fetchMock = vi
+            .fn<typeof fetch>()
+            .mockResolvedValue(
+                new Response('<script type="module" src="/assets/index-old.js"></script>', { status: 200 }),
+            );
+        vi.stubGlobal('fetch', fetchMock);
+        await mountUpdatePrompt(['/assets/index-old.js']);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+            window.dispatchEvent(new Event('focus'));
+            document.dispatchEvent(new Event('visibilitychange'));
+            await vi.advanceTimersByTimeAsync(30_000);
+            window.dispatchEvent(new Event('focus'));
+            await Promise.resolve();
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(31_000);
+            window.dispatchEvent(new Event('focus'));
+            await Promise.resolve();
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
     it('uses early entry references after lazy route CSS is attached without inventing a new version', async () => {
