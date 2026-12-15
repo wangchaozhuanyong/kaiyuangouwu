@@ -1080,7 +1080,7 @@ describe('public page inline artwork', () => {
             expect(cold.media[0].placeholder).toBeUndefined();
             if (cycle < 2) {
                 gate = latch();
-                await vi.advanceTimersByTimeAsync(31_000);
+                await vi.advanceTimersByTimeAsync(181_000);
             }
         }
         expect(apiManifest.build).toHaveBeenCalledTimes(3);

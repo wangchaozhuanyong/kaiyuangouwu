@@ -49,7 +49,7 @@ const publicBodyParserOptions = {
         encodeEntities: 'utf8' as const,
     },
 };
-const SNAPSHOT_LIFETIME = 30_000;
+const SNAPSHOT_LIFETIME = 180_000;
 const MAX_HTML_ENTRIES = 64;
 const MAX_HTML_BYTES = 32 * 1024 * 1024;
 const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024;

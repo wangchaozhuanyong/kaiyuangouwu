@@ -136,7 +136,7 @@ const IMAGE_PRESETS: Record<StorefrontImageKind, ImagePresetGroup> = {
         height: 960,
         presets: imagePresets('storefront-card-square', [160, 240, 320, 480, 640, 960]),
         placeholderPreset: 'storefront-placeholder-square-48',
-        quality: 90,
+        quality: 82,
         sizes: '(min-width: 900px) 300px, calc(50vw - 14px)',
     },
     detail: {
@@ -144,7 +144,7 @@ const IMAGE_PRESETS: Record<StorefrontImageKind, ImagePresetGroup> = {
         height: 1600,
         presets: imagePresets('storefront-detail', [640, 800, 960, 1200, 1600]),
         placeholderPreset: 'storefront-placeholder-square-48',
-        quality: 90,
+        quality: 82,
         sizes: '(min-width: 1024px) 600px, 100vw',
     },
     hero: {
@@ -152,7 +152,7 @@ const IMAGE_PRESETS: Record<StorefrontImageKind, ImagePresetGroup> = {
         height: 800,
         presets: imagePresets('storefront-hero-fit', [480, 960, 1440, 1600]),
         placeholderPreset: 'storefront-placeholder-wide-64',
-        quality: 90,
+        quality: 82,
         sizes: '(min-width: 1024px) 850px, calc(100vw - 20px)',
     },
     icon: {
@@ -168,7 +168,7 @@ const IMAGE_PRESETS: Record<StorefrontImageKind, ImagePresetGroup> = {
         height: 320,
         presets: imagePresets('storefront-thumbnail', [160, 320]),
         placeholderPreset: 'storefront-placeholder-square-48',
-        quality: 90,
+        quality: 82,
         sizes: '160px',
     },
 };

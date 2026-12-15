@@ -24,7 +24,7 @@ import { referralPosterContentCode, referralPosterPresets } from '../referral/re
 import { StorefrontPublicCacheService } from './storefront-public-cache.service';
 import { PUBLIC_MEDIA_USES, publicContentImageKinds, publicHeroMobileImage } from './storefront-public-media';
 
-export const STOREFRONT_MEDIA_MANIFEST_TTL_MS = 30_000;
+export const STOREFRONT_MEDIA_MANIFEST_TTL_MS = 180_000;
 const MAX_CATALOG_ROWS = 20_000;
 interface CatalogAssetRow {
     featuredPreview?: string;

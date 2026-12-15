@@ -97,7 +97,7 @@ it('does not persist preview, private, incomplete or expired snapshots', async (
         [h.page, { ...h.ctx, activeUserId: 'private-owner' }],
         [h.page, { ...h.ctx, session: {} }],
         [{ ...h.page, failures: ['content'] }, h.ctx],
-        [{ ...h.page, generatedAt: Date.now() - 31_000 }, h.ctx],
+        [{ ...h.page, generatedAt: Date.now() - 181_000 }, h.ctx],
     ] as const) {
         const first = await h.render(page as never, ctx as never);
         expect(await h.render(page as never, ctx as never)).not.toBe(first);
@@ -108,7 +108,7 @@ it('does not persist preview, private, incomplete or expired snapshots', async (
 it('expires HTML no later than its source snapshot', async () => {
     const h = await harness();
     const first = await h.render();
-    vi.spyOn(Date, 'now').mockReturnValue(h.page.generatedAt + 31_000);
+    vi.spyOn(Date, 'now').mockReturnValue(h.page.generatedAt + 181_000);
     expect(await h.render()).not.toBe(first);
 });
 

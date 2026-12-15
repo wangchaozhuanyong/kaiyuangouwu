@@ -8,6 +8,9 @@ interface DeliverySetStrategy {
     boundedSetMembers?(key: string): Promise<string[]>;
 }
 
+/** Covers the 1h edge s-maxage + 24h stale-while-revalidate window for exact CDN purge tracking. */
+export const PUBLIC_MEDIA_DELIVERY_LEDGER_TTL_SECONDS = 90_000;
+
 /** Exact public URLs only. No wildcard purge and no request headers or private URLs in jobs. */
 @Injectable()
 export class StorefrontMediaDeliveryService {
@@ -28,11 +31,16 @@ export class StorefrontMediaDeliveryService {
                     'storefront-public:v1:delivered-channels',
                     String(channelId),
                     256,
-                    600,
+                    PUBLIC_MEDIA_DELIVERY_LEDGER_TTL_SECONDS,
                 ))
             )
                 return false;
-            return await strategy.addToBoundedSet(this.key(channelId), url, 8192, 600);
+            return await strategy.addToBoundedSet(
+                this.key(channelId),
+                url,
+                8192,
+                PUBLIC_MEDIA_DELIVERY_LEDGER_TTL_SECONDS,
+            );
         } catch {
             return false;
         }

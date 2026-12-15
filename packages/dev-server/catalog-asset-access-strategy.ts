@@ -24,7 +24,8 @@ import {
 import { BLOG_READER, type BlogPublicReader } from '@vendure/storefront-content-plugin';
 import { AdminTwoFactorService } from '@vendure/two-factor-dashboard-plugin';
 
-export const PUBLIC_CATALOG_ASSET_CACHE_CONTROL = 'public, max-age=300, s-maxage=300, must-revalidate';
+export const PUBLIC_CATALOG_ASSET_CACHE_CONTROL =
+    'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400, must-revalidate';
 export const PUBLIC_CATALOG_ASSET_AUTHORIZATION_TTL_MS = 30_000;
 
 class StorefrontIconPresetStrategy extends PresetOnlyStrategy {

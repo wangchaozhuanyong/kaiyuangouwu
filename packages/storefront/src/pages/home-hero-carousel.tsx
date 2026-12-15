@@ -754,8 +754,10 @@ export function HomeHeroCarousel({
                                                 imageKind="hero"
                                                 width={slide.imageAsset?.width || undefined}
                                                 height={slide.imageAsset?.height || undefined}
-                                                loading="eager"
-                                                fetchPriority={!neighbor && heroIndex === 0 ? 'high' : 'auto'}
+                                                loading={neighbor ? 'lazy' : 'eager'}
+                                                fetchPriority={
+                                                    neighbor ? 'low' : heroIndex === 0 ? 'high' : 'auto'
+                                                }
                                                 onImageReady={() => {
                                                     if (!neighbor) setReadyHeroImage(slideImage);
                                                 }}

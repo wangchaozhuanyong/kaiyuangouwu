@@ -25,7 +25,7 @@ describe('responsiveImageSources', () => {
         );
         expect(presets.map(preset => preset.width)).toEqual([640, 800, 960, 1200, 1600]);
         for (const preset of presets) {
-            expect(detail.webpSrcSet).toContain(`preset=${preset.name}&format=webp&q=90 ${preset.width}w`);
+            expect(detail.webpSrcSet).toContain(`preset=${preset.name}&format=webp&q=82 ${preset.width}w`);
             expect(preset.height).toBe(preset.width);
             expect(preset.mode).toBe('resize');
         }
@@ -80,7 +80,7 @@ describe('responsiveImageSources', () => {
         expect(sources?.webpSrcSet).toContain('preset=storefront-card-square-240');
         expect(sources?.webpSrcSet).toContain('preset=storefront-card-square-960');
         expect(sources?.webpSrcSet).toContain('format=webp');
-        expect(sources?.webpSrcSet).toContain('q=90');
+        expect(sources?.webpSrcSet).toContain('q=82');
         expect(sources?.fallbackSrcSet).toBe(sources?.webpSrcSet);
         expect(sources?.fallbackSrc).toContain('token=public');
         expect(sources?.fallbackSrc).toContain('preset=storefront-card-square-960');
@@ -142,7 +142,7 @@ describe('responsiveImageSources', () => {
 
     it('returns a directly renderable WebP URL for uploaded assets', () => {
         expect(storefrontWebpUrl('/assets/preview/logo.png', 'thumbnail')).toContain(
-            'preset=storefront-thumbnail-320&format=webp&q=90',
+            'preset=storefront-thumbnail-320&format=webp&q=82',
         );
         expect(storefrontWebpUrl('https://images.example.com/logo.png', 'thumbnail')).toBe(
             'https://images.example.com/logo.png',
@@ -174,7 +174,7 @@ describe('responsiveImageSources', () => {
     it('renders uploaded SVG assets through explicit WebP presets', () => {
         const sources = responsiveImageSources('/assets/source/icon.svg', 'thumbnail');
         expect(sources?.fallbackSrc).toBe(
-            '/assets/source/icon.svg?preset=storefront-thumbnail-320&format=webp&q=90',
+            '/assets/source/icon.svg?preset=storefront-thumbnail-320&format=webp&q=82',
         );
         expect(sources?.webpSrcSet).toContain('preset=storefront-thumbnail-160&format=webp');
         expect(storefrontWebpUrl('/assets/source/icon.svg', 'thumbnail')).toBe(sources?.fallbackSrc);

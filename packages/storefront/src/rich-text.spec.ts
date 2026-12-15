@@ -61,7 +61,7 @@ describe('product description rich text', () => {
 
         expect(result).toContain('preset=storefront-detail-1600');
         expect(result).toContain('format=webp');
-        expect(result).toContain('q=90');
+        expect(result).toContain('q=82');
         expect(result).toContain('token=public');
     });
 

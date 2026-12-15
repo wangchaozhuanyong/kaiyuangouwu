@@ -1421,7 +1421,7 @@ describe('SafeImage', () => {
             });
             expect(requiredImage(host)).toBe(image);
             expect(image.getAttribute('srcset')).toBeNull();
-            expect(image.getAttribute('src')).toContain('preset=storefront-hero-fit-960&format=webp&q=90');
+            expect(image.getAttribute('src')).toContain('preset=storefront-hero-fit-960&format=webp&q=82');
             expect(host.querySelector('[data-safe-image=loading]')).not.toBeNull();
             expect(host.querySelector('[data-safe-image=ready]')).toBeNull();
             expect(onImageReady).not.toHaveBeenCalled();
@@ -1796,7 +1796,7 @@ describe('SafeImage', () => {
             );
             const image = requiredImage(host);
             const selected = new URL(
-                '/assets/preview/candidate.png?preset=storefront-card-square-160&format=webp&q=90',
+                '/assets/preview/candidate.png?preset=storefront-card-square-160&format=webp&q=82',
                 location.href,
             ).href;
             Object.defineProperties(image, {
@@ -2349,7 +2349,7 @@ describe('SafeImage', () => {
             expect(markup).toContain('loading="lazy"');
             expect(markup).not.toContain('safe-image-preview-loading');
             expect(markup).toContain('srcSet=');
-            expect(markup).toContain(imageKind === 'icon' ? 'q=82' : 'q=90');
+            expect(markup).toContain('q=82');
             expect(markup).not.toContain('safe-image is-loaded');
         },
     );
@@ -2392,7 +2392,7 @@ describe('SafeImage', () => {
                 image.dispatchEvent(new Event('error'));
             });
             expect(image.getAttribute('srcset')).toBeNull();
-            expect(image.getAttribute('src')).toContain('preset=storefront-hero-fit-960&format=webp&q=90');
+            expect(image.getAttribute('src')).toContain('preset=storefront-hero-fit-960&format=webp&q=82');
             expect(host.querySelector<HTMLImageElement>('.safe-image-preview')?.src).toContain(
                 'data:image/webp;base64,AAAA',
             );
@@ -2579,7 +2579,7 @@ describe('SafeImage', () => {
             act(() => {
                 image.dispatchEvent(new Event('error'));
             });
-            expect(image.getAttribute('src')).toContain('preset=storefront-detail-1200&format=webp&q=90');
+            expect(image.getAttribute('src')).toContain('preset=storefront-detail-1200&format=webp&q=82');
             expect(host.querySelector('img')).toBeNull();
             expect(host.querySelector('[data-safe-image=error]')).not.toBeNull();
         } finally {

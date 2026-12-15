@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { StorefrontMediaDeliveryService } from './storefront-media-delivery.service';
+import {
+    PUBLIC_MEDIA_DELIVERY_LEDGER_TTL_SECONDS,
+    StorefrontMediaDeliveryService,
+} from './storefront-media-delivery.service';
 vi.mock('@vendure/core', () => ({ ConfigService: class {} }));
 beforeEach(() => vi.stubEnv('STOREFRONT_CLOUDFLARE_ZONES', ''));
 afterEach(() => {
@@ -55,7 +58,7 @@ describe('exact public media delivery', () => {
             'storefront-public:v1:delivered:a',
             'https://shop.example/assets/preview/public.jpg?preset=storefront-card-square-320&q=90&v=2',
             8192,
-            600,
+            PUBLIC_MEDIA_DELIVERY_LEDGER_TTL_SECONDS,
         );
         for (const url of [
             '/assets/cache/private.webp',

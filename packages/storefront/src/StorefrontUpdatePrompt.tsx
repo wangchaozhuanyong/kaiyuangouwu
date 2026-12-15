@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { shouldShowStorefrontUpdatePrompt } from './storefront-deferred-ui';
 import {
     STOREFRONT_VERSION_CHECK_INTERVAL_MS,
+    STOREFRONT_VERSION_MIN_CHECK_GAP_MS,
     currentStorefrontAssetFingerprint,
     fetchStorefrontAssetFingerprint,
     storefrontAssetFingerprint,
@@ -76,9 +77,10 @@ export function StorefrontUpdatePrompt({
         let disposed = false;
         let checking = false;
         let updateFound = false;
+        let lastCheckedAt = 0;
         let activeCheck: AbortController | undefined;
 
-        const checkForUpdate = async () => {
+        const checkForUpdate = async (force = false) => {
             if (
                 disposed ||
                 checking ||
@@ -87,7 +89,12 @@ export function StorefrontUpdatePrompt({
                 document.readyState !== 'complete'
             )
                 return;
+            const nowMs = Date.now();
+            if (!force && lastCheckedAt > 0 && nowMs - lastCheckedAt < STOREFRONT_VERSION_MIN_CHECK_GAP_MS) {
+                return;
+            }
             checking = true;
+            lastCheckedAt = nowMs;
             activeCheck = new AbortController();
             try {
                 const fetchedFingerprint = await fetchStorefrontAssetFingerprint({
@@ -109,7 +116,10 @@ export function StorefrontUpdatePrompt({
         const checkVisiblePage = () => {
             if (document.visibilityState === 'visible') void checkForUpdate();
         };
-        const interval = window.setInterval(checkVisiblePage, STOREFRONT_VERSION_CHECK_INTERVAL_MS);
+        const checkScheduled = () => {
+            if (document.visibilityState === 'visible') void checkForUpdate(true);
+        };
+        const interval = window.setInterval(checkScheduled, STOREFRONT_VERSION_CHECK_INTERVAL_MS);
 
         window.addEventListener('focus', checkVisiblePage);
         window.addEventListener('load', checkVisiblePage);

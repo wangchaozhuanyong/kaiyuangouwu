@@ -345,8 +345,8 @@ describe('storefront LCP preload', () => {
         expect(link).toContain('rel="preload"');
         expect(link).toContain('as="image"');
         expect(link).toContain('fetchpriority="high"');
-        expect(link).toContain('preset=storefront-hero-fit-480&amp;format=webp&amp;q=90 480w');
-        expect(link).toContain('preset=storefront-hero-fit-1600&amp;format=webp&amp;q=90');
+        expect(link).toContain('preset=storefront-hero-fit-480&amp;format=webp&amp;q=82 480w');
+        expect(link).toContain('preset=storefront-hero-fit-1600&amp;format=webp&amp;q=82');
         expect(link).toContain('imagesizes="(min-width: 1024px) 850px, calc(100vw - 20px)"');
     });
 

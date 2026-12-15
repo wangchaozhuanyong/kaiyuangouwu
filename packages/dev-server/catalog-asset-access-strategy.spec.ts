@@ -165,7 +165,7 @@ describe('catalog media boundary', () => {
         );
         expect(test.headers.setHeader).toHaveBeenLastCalledWith(
             'Cache-Control',
-            'public, max-age=300, s-maxage=300, must-revalidate',
+            PUBLIC_CATALOG_ASSET_CACHE_CONTROL,
         );
         expect(test.getSessionFromToken).not.toHaveBeenCalled();
     });
