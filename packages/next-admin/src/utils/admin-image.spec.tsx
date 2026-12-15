@@ -15,7 +15,7 @@ describe('getAdminThumbnailUrl', () => {
         const transformed = getAdminThumbnailUrl(url);
         expect(transformed).toContain('format=webp');
         expect(transformed).toContain('preset=storefront-thumbnail-320');
-        expect(transformed).toContain('q=90');
+        expect(transformed).toContain('q=82');
     });
 
     it('transforms relative asset path', () => {
@@ -40,7 +40,7 @@ describe('AdminImage', () => {
             <AdminImage src="/assets/preview/10/img.png" alt="Test" className="test-class" />,
         );
         expect(markup).toContain(
-            'src="/assets/preview/10/img.png?preset=storefront-thumbnail-320&amp;format=webp&amp;q=90"',
+            'src="/assets/preview/10/img.png?preset=storefront-thumbnail-320&amp;format=webp&amp;q=82"',
         );
         expect(markup).toContain('loading="lazy"');
         expect(markup).toContain('decoding="async"');
