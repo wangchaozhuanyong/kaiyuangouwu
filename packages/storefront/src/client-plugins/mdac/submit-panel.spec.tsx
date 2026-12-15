@@ -122,6 +122,23 @@ it('submits every traveller with official field names and reports the receipt', 
     expect(host.textContent).toContain('下载回执');
 });
 
+it('names the fields that failed server validation', async () => {
+    vi.useFakeTimers();
+    const failing = service({
+        create: vi.fn(() =>
+            Promise.reject(new Error('MDAC_INVALID_FIELDS:name,accommodationAddress1')),
+        ),
+    });
+    render({ service: failing });
+    await act(async () => {
+        button('提交入境卡').click();
+        await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(host.textContent).toContain('这些资料没通过校验');
+    expect(host.textContent).toContain('护照英文姓名');
+    expect(host.textContent).toContain('在马来西亚的住宿地址');
+});
+
 it('explains a disabled submission service and leaves the button usable', async () => {
     vi.useFakeTimers();
     const failing = service({
