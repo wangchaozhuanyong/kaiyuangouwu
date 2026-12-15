@@ -1,7 +1,8 @@
+// organize-imports-ignore -- Preserve ESLint type import grouping.
+import type { Fields } from './model';
+import type { StorefrontLanguage } from '../../types';
 import { CircleAlert, Download, Send, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { StorefrontLanguage } from '../../types';
-import type { Fields } from './model';
 
 import { storefrontErrorMessage } from '../../storefront-errors';
 
