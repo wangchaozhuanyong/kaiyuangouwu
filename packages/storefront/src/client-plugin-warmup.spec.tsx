@@ -69,7 +69,7 @@ describe('configured image-studio warmup intent', () => {
         vi.restoreAllMocks();
     });
 
-    it('opens the blog through the router while preserving modified native link clicks', () => {
+    it('opens the blog in a new tab as an independent standalone page', () => {
         const onNavigate = vi.fn();
         const blog = {
             ...block,
@@ -92,18 +92,14 @@ describe('configured image-studio warmup intent', () => {
         });
         const anchor = host.querySelector('a');
         expect(anchor?.getAttribute('href')).toBe('/zh/blog');
+        expect(anchor?.getAttribute('target')).toBe('_blank');
+        expect(anchor?.getAttribute('rel')).toBe('noopener');
         const click = new MouseEvent('click', { bubbles: true, cancelable: true });
         act(() => {
             anchor?.dispatchEvent(click);
         });
-        expect(click.defaultPrevented).toBe(true);
-        expect(onNavigate).toHaveBeenCalledExactlyOnceWith({ name: 'blog', publicLanguage: 'zh' });
-        const modified = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
-        act(() => {
-            anchor?.dispatchEvent(modified);
-        });
-        expect(modified.defaultPrevented).toBe(false);
-        expect(onNavigate).toHaveBeenCalledTimes(1);
+        expect(click.defaultPrevented).toBe(false);
+        expect(onNavigate).not.toHaveBeenCalled();
     });
 
     it('does not speculate while hidden or offline and resumes only when active', async () => {
@@ -151,16 +147,17 @@ describe('configured image-studio warmup intent', () => {
         });
         expect(runtime.prepare).toHaveBeenCalledTimes(1);
         expect(runtime.prepare.mock.calls[0].slice(0, 3)).toEqual([context.api, null, context.market]);
-        const button = host.querySelector('button');
-        if (!button) throw new Error('Expected the configured image-studio entry button');
+        const entry = host.querySelector('a.category-client-plugin-image-studio');
+        if (!entry) throw new Error('Expected the configured image-studio entry link');
+        expect(entry.getAttribute('href')).toBe('/image-studio');
+        expect(entry.getAttribute('target')).toBe('_blank');
         for (const event of [
             new MouseEvent('mouseover', { bubbles: true }),
             new Event('touchstart', { bubbles: true }),
             new FocusEvent('focusin', { bubbles: true }),
         ]) {
             await act(() => {
-                button.dispatchEvent(event);
-                return Promise.resolve();
+                entry.dispatchEvent(event);
                 return Promise.resolve();
             });
         }
@@ -233,9 +230,9 @@ describe('configured image-studio warmup intent', () => {
                     : ['2FA codes', 'Mail verification codes', 'GPT self-service recharge'],
             );
             expect(entries.map(entry => entry.className)).toEqual([
-                'category-client-plugin category-client-plugin-two-factor',
-                'category-client-plugin category-client-plugin-mail-query',
-                'category-client-plugin',
+                'category-client-plugin category-client-plugin-two-factor is-external-tool',
+                'category-client-plugin category-client-plugin-mail-query is-external-tool',
+                'category-client-plugin is-external-tool',
             ]);
             expect(
                 entries.map(entry => entry.querySelector('svg')?.classList.contains('lucide-mail')),
@@ -244,13 +241,10 @@ describe('configured image-studio warmup intent', () => {
             expect(entries.map(entry => entry.getAttribute('href'))).toEqual([
                 `https://2fa.moyaoai.com/${locale}`,
                 `https://mail.moyaoai.com/${locale}`,
-                null,
+                `https://recharge.moyaoai.com/${locale}`,
             ]);
-            await act(() => {
-                host.querySelector('button')?.click();
-                return Promise.resolve();
-            });
-            expect(onNavigate.mock.calls).toEqual([[{ name: 'gpt-recharge' }]]);
+            expect(entries.every(entry => entry.getAttribute('target') === '_blank')).toBe(true);
+            expect(onNavigate).not.toHaveBeenCalled();
             expect(runtime.route).not.toHaveBeenCalled();
             expect(runtime.prepare).not.toHaveBeenCalled();
         },

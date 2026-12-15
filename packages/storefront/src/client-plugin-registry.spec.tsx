@@ -336,4 +336,36 @@ describe('category client plugin registry', () => {
             ).map(plugin => plugin.code),
         ).toEqual(['icloud-mail-query-entry']);
     });
+
+    it('opens every tool plugin in a new tab with clean standalone URLs (no #back markers)', () => {
+        const block = pluginBlock([
+            pluginItem('ai-image-studio-entry', 'BUSINESS_SERVICES_MAIN', 0),
+            pluginItem('two-factor-code-tool', 'BUSINESS_SERVICES_MAIN', 1),
+            pluginItem('icloud-mail-query-entry', 'BUSINESS_SERVICES_MAIN', 2),
+            pluginItem('gpt-recharge-entry', 'BUSINESS_SERVICES_MAIN', 3),
+            pluginItem('news-blog-entry', 'BUSINESS_SERVICES_MAIN', 4),
+            pluginItem('environment-monitor-entry', 'BUSINESS_SERVICES_MAIN', 5),
+            pluginItem('tax-free-address-entry', 'BUSINESS_SERVICES_MAIN', 6),
+        ]);
+        const markup = renderToStaticMarkup(
+            <ClientPluginSlot
+                block={block}
+                placement="BUSINESS_SERVICES_MAIN"
+                toolsFirst
+                language="zh"
+                onNavigate={() => undefined}
+            />,
+        );
+
+        expect(markup).not.toContain('#back');
+        expect(markup).not.toContain('<button');
+        expect(markup.match(/target="_blank"/g)).toHaveLength(7);
+        expect(markup).toContain('href="https://2fa.moyaoai.com/"');
+        expect(markup).toContain('href="https://mail.moyaoai.com/"');
+        expect(markup).toContain('href="https://recharge.moyaoai.com/"');
+        expect(markup).toContain('href="https://check.moyaoai.com/"');
+        expect(markup).toContain('href="https://address.moyaoai.com/"');
+        expect(markup).toContain('href="/image-studio"');
+        expect(markup).toContain('href="/zh/blog"');
+    });
 });

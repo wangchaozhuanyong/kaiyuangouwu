@@ -234,6 +234,10 @@
     line-height: var(--type-section-leading);
 }
 
+.is-business-services-main .category-client-plugin.is-external-tool .category-client-plugin-action::after {
+    content: '↗';
+}
+
 .is-business-services-main .is-assistance .category-client-plugin {
     grid-template-columns: 32px minmax(0, 1fr) auto;
     min-height: 96px;

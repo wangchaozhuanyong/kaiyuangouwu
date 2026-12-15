@@ -251,7 +251,6 @@ describe('business services page', () => {
             for (const [className, route] of [
                 ['support', 'support'],
                 ['coupon', 'coupons'],
-                ['image-studio', 'image-studio'],
             ]) {
                 await act(async () => {
                     (host.querySelector(`.category-client-plugin-${className}`) as HTMLButtonElement).click();
@@ -259,13 +258,17 @@ describe('business services page', () => {
                 });
                 expect(navigate).toHaveBeenLastCalledWith({ name: route });
             }
-            expect(navigate).toHaveBeenCalledTimes(3);
+            expect(navigate).toHaveBeenCalledTimes(2);
+            const studioLink = host.querySelector('a.category-client-plugin-image-studio');
+            expect(studioLink?.getAttribute('href')).toBe('/image-studio');
+            expect(studioLink?.getAttribute('target')).toBe('_blank');
             for (const [name, origin] of [
                 ['two-factor', '2fa'],
                 ['mail-query', 'mail'],
             ]) {
                 const link = host.querySelector(`a.category-client-plugin-${name}`);
                 expect(link?.getAttribute('href')).toBe(`https://${origin}.moyaoai.com/`);
+                expect(link?.getAttribute('target')).toBe('_blank');
                 expect(link?.getAttribute('referrerpolicy')).toBe('no-referrer');
             }
         } finally {

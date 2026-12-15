@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-    ArrowLeft,
     ArrowUpRight,
     Check,
     ChevronDown,
@@ -21,6 +20,7 @@ import {
 import { isFinalTaxAddressError, taxAddressError, type TaxFreeAddressApi } from '../../api/tax-free-address';
 import { useStorefrontPageActivity } from '../../hooks/useStorefrontPageActivity';
 import { storefrontQueryPresentation } from '../../loading-state';
+import { StandaloneToolHeader } from '../../storefront-ui/standalone-tool-header';
 
 import {
     TAX_ADDRESS_HISTORY_EVENT,
@@ -119,11 +119,12 @@ export function AddressFields({
 export function TaxFreeAddressPage({
     api,
     language = 'zh',
-    onBack,
+    onToggleLanguage,
 }: {
     api: TaxFreeAddressApi;
     language?: 'zh' | 'en';
     onBack?: () => void;
+    onToggleLanguage?: () => void;
 }) {
     const zh = language === 'zh';
     const t = (cn: string, en: string) => (zh ? cn : en);
@@ -288,21 +289,20 @@ export function TaxFreeAddressPage({
     };
     return (
         <main className="tax-address-page">
+            <StandaloneToolHeader
+                icon={<MapPin />}
+                title={t('免税地址提取', 'Tax-free address templates')}
+                subtitle={t('无需登录，每 5 分钟提取一次', 'No login. One address every five minutes')}
+                language={language}
+                onToggleLanguage={onToggleLanguage}
+                actions={
+                    <span className="standalone-masthead-pill">
+                        <ShieldCheck aria-hidden="true" />
+                        {t('无需登录', 'No login needed')}
+                    </span>
+                }
+            />
             <div className="tax-address-body">
-                <header className="tax-address-masthead">
-                    <div className="tax-address-identity">
-                        <span className="tax-address-mark">
-                            <MapPin aria-hidden="true" />
-                        </span>
-                        <h1 className="type-page">{t('免税地址提取', 'Tax-free address templates')}</h1>
-                    </div>
-                    {onBack && (
-                        <button type="button" className="tax-address-quiet tax-address-back" onClick={onBack}>
-                            <ArrowLeft aria-hidden="true" />
-                            {t('返回上一页', 'Go back')}
-                        </button>
-                    )}
-                </header>
                 <div className="tax-address-workspace">
                     <div className="tax-address-main">
                         <section className="tax-address-result" aria-label={t('本次提取', 'Latest address')}>

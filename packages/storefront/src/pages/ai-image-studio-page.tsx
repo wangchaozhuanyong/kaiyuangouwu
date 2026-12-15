@@ -33,8 +33,9 @@ import { Overlay, useOverlayOwnerKey } from '../overlay-host';
 import { storefrontQueryClient, storefrontQueryKeys } from '../query-client';
 import { PageSkeleton } from '../route-loading';
 import { storefrontErrorMessage } from '../storefront-errors';
-import { EmptyState, Sheet, Subpage } from '../storefront-ui/page-shell';
+import { EmptyState, Sheet } from '../storefront-ui/page-shell';
 import { SafeImage } from '../storefront-ui/product-display';
+import { StandaloneToolHeader } from '../storefront-ui/standalone-tool-header';
 import {
     ActiveCustomer,
     ImageGenerationJob,
@@ -1129,12 +1130,17 @@ function AiImageStudioPageContent(props: Readonly<AiImageStudioPageProps>) {
                 : 'Choose resolution';
 
     return (
-        <Subpage
-            title={isZh ? 'AI 图片工坊' : 'AI Image Studio'}
-            language={language}
-            onBack={onBack}
-            className="ai-studio-page"
-        >
+        <main className="page subpage ai-studio-page">
+            <StandaloneToolHeader
+                icon={<WandSparkles />}
+                title={isZh ? 'AI 图片工坊' : 'AI Image Studio'}
+                subtitle={
+                    isZh
+                        ? '智能优化描述，选择模型快速生成图片'
+                        : 'Improve your prompt, choose a model, and create images'
+                }
+                language={language}
+            />
             {loading ? (
                 <PageSkeleton variant="studio" label={isZh ? '正在加载图片工坊' : 'Loading image studio'} />
             ) : loadError ? (
@@ -2096,7 +2102,7 @@ function AiImageStudioPageContent(props: Readonly<AiImageStudioPageProps>) {
                     ) : null}
                 </div>
             )}
-        </Subpage>
+        </main>
     );
 }
 

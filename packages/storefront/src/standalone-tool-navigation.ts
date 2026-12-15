@@ -1,4 +1,6 @@
-import type { MouseEvent, SyntheticEvent } from 'react';
+// organize-imports-ignore -- Preserve ESLint type import grouping.
+import type { StorefrontLanguage } from './types';
+import type { SyntheticEvent } from 'react';
 import { preconnect } from 'react-dom';
 
 import { shouldPrefetchMedia } from './hooks/useOnlineStatus';
@@ -9,28 +11,22 @@ export function warmStandaloneTool(event: SyntheticEvent<HTMLAnchorElement>) {
     preconnect(event.currentTarget.origin);
 }
 
-/** Copied links/new tabs stay independent; only a same-tab click requests browser back. */
-export function openStandaloneTool(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const link = document.createElement('a');
-    link.href = event.currentTarget.href + '#back';
-    link.referrerPolicy = 'no-referrer';
-    link.click();
+/** Read the initial UI language from the standalone tool URL (`?lang=en` -> English, default Chinese). */
+export function readStandaloneLanguage(href: string = window.location.href): StorefrontLanguage {
+    const location = new URL(href);
+    return location.searchParams.get('lang') === 'en' ? 'en' : 'zh';
 }
 
-export function standaloneToolNavigation(goBack: () => void) {
-    const location = new URL(window.location.href);
-    if (location.hash === '#back') {
-        // A history-entry flag survives refresh, but never records the referring site URL.
-        history.replaceState(
-            { fromPreviousPage: history.length > 1 },
-            '',
-            location.pathname + location.search,
-        );
-    }
-    return {
-        language: location.searchParams.get('lang') === 'en' ? ('en' as const) : ('zh' as const),
-        onBack: history.state?.fromPreviousPage === true && history.length > 1 ? goBack : undefined,
-    };
+/** Persist the chosen standalone language in the URL without reloading or recording any referrer. */
+export function syncStandaloneLanguage(language: StorefrontLanguage) {
+    const url = new URL(window.location.href);
+    if (language === 'en') url.searchParams.set('lang', 'en');
+    else url.searchParams.delete('lang');
+    history.replaceState(history.state, '', url);
+    document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+}
+
+/** Standalone tool pages always open independently with no storefront return navigation. */
+export function standaloneToolNavigation(): { language: StorefrontLanguage } {
+    return { language: readStandaloneLanguage() };
 }

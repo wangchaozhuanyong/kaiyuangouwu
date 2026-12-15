@@ -69,18 +69,25 @@ describe('news blog server-renderable content', () => {
         expect(detail).not.toContain('data-layout="feature"');
     });
 
-    it.each([
-        [null, '/zh/services', '返回智能服务'],
-        [article, '/zh/blog?category=chatgpt', '返回新闻博客'],
-        [{ ...article, category: 'skills' as const }, '/zh/blog?category=skills', '返回新闻博客'],
-    ] as const)('uses a single native return above the shared content body', (entry, backHref, label) => {
-        const html = renderToStaticMarkup(<BlogContent page={{ ...page, article: entry }} />);
-        const header = html.match(/<header class="topbar subpage-header"[^>]*>(.*?)<\/header>/u)?.[1];
-        expect(header).toContain(`href="${backHref}"`);
-        expect(header).toContain(`aria-label="${label}"`);
-        expect(html.match(/class="page-back-button"/gu)).toHaveLength(1);
-        expect(html).toMatch(/<\/header><div[^>]*class="subpage-body"/u);
-        expect(html).not.toContain('← 新闻博客');
+    it('renders the standalone masthead without a storefront back link on list pages and with an in-blog return link on articles', () => {
+        const listHtml = renderToStaticMarkup(<BlogContent page={{ ...page, article: null }} />);
+        const listHeader = listHtml.match(/<header class="standalone-masthead"[^>]*>(.*?)<\/header>/u)?.[1];
+        expect(listHeader).toContain('新闻博客');
+        expect(listHeader).not.toContain('/services');
+        expect(listHtml).not.toContain('class="page-back-button"');
+        expect(listHtml).toMatch(/<\/header><div[^>]*class="subpage-body"/u);
+
+        for (const [entry, backHref] of [
+            [article, '/zh/blog?category=chatgpt'],
+            [{ ...article, category: 'skills' as const }, '/zh/blog?category=skills'],
+        ] as const) {
+            const detailHtml = renderToStaticMarkup(<BlogContent page={{ ...page, article: entry }} />);
+            const detailHeader = detailHtml.match(
+                /<header class="standalone-masthead"[^>]*>(.*?)<\/header>/u,
+            )?.[1];
+            expect(detailHeader).toContain(`href="${backHref}"`);
+            expect(detailHeader).toContain('返回新闻博客');
+        }
     });
     it('renders real article links and a GET search form before JavaScript', () => {
         const html = renderToStaticMarkup(<BlogContent page={page} />);
@@ -107,7 +114,7 @@ describe('news blog server-renderable content', () => {
             relatedArticles: [],
         };
         const listing = renderToStaticMarkup(<BlogContent language="en" page={data} />);
-        expect(listing).toContain('href="/en/services"');
+        expect(listing).not.toContain('href="/en/services"');
         expect(listing).toContain('href="/en/blog/official-update"');
         expect(listing).not.toContain('fromBlogList=en');
         expect(listing).toContain('action="/en/blog"');

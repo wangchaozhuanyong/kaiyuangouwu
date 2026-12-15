@@ -1,15 +1,25 @@
-import { Headphones, KeyRound, Mail, MapPin, TicketPercent, WandSparkles } from 'lucide-react';
+import {
+    CreditCard,
+    FileText,
+    Headphones,
+    KeyRound,
+    Mail,
+    MapPin,
+    Newspaper,
+    ShieldCheck,
+    TicketPercent,
+    WandSparkles,
+} from 'lucide-react';
 import { type ComponentType, useCallback, useContext, useEffect, useRef } from 'react';
 
 import { addressToolOrigin } from '../../vite/address-tool-deployment';
 import { customerToolOrigins } from '../../vite/customer-tool-deployment';
-import { interceptContentNavigation } from '../content-target-href';
 import { shouldPrefetchMedia } from '../hooks/useOnlineStatus';
 import { useStorefrontPageActivity } from '../hooks/useStorefrontPageActivity';
 import { languageCodeFor } from '../i18n';
 import { prepareImageStudioData } from '../pages/ai-image-studio-preload';
 import { preloadStorefrontRouteComponent } from '../route-component-preload';
-import { openStandaloneTool, warmStandaloneTool } from '../standalone-tool-navigation';
+import { warmStandaloneTool } from '../standalone-tool-navigation';
 import { routeHref, type RouteState } from '../storefront-router';
 import { StorefrontContext } from '../StorefrontContext';
 import { type StorefrontContentBlock, type StorefrontContentItem, type StorefrontLanguage } from '../types';
@@ -148,10 +158,11 @@ function TaxFreeAddressEntry({ language }: Readonly<ClientPluginComponentProps>)
     const url = `${addressToolOrigin}/${zh ? '' : '?lang=en'}`;
     return (
         <a
-            className={`${entryClass} ${entryClass}-tax-free-address`}
+            className={`${entryClass} ${entryClass}-tax-free-address is-external-tool`}
             href={url}
+            target="_blank"
+            rel="noopener noreferrer"
             referrerPolicy="no-referrer"
-            onClick={openStandaloneTool}
             onMouseEnter={warmStandaloneTool}
             onFocus={warmStandaloneTool}
             onTouchStart={warmStandaloneTool}
@@ -168,7 +179,7 @@ function TaxFreeAddressEntry({ language }: Readonly<ClientPluginComponentProps>)
     );
 }
 
-/** Public entries share their original frame; only the actual tool pages load lazily. */
+/** Public entries share their original frame; all tool plugins open in an independent new tab. */
 function ToolEntryPlugin({
     onNavigate,
     language,
@@ -178,47 +189,33 @@ function ToolEntryPlugin({
 }: Readonly<ClientPluginComponentProps & { name?: keyof typeof toolCopy; onWarmup?: () => void }>) {
     const [title, description, action] = toolCopy[name][language === 'zh' ? 0 : 1];
     const Icon = {
-        mdac: Mail,
-        blog: WandSparkles,
+        mdac: FileText,
+        blog: Newspaper,
         coupons: TicketPercent,
         support: Headphones,
         'image-studio': WandSparkles,
-        'environment-monitor': WandSparkles,
+        'environment-monitor': ShieldCheck,
         'mail-query': Mail,
         'two-factor': KeyRound,
-        'gpt-recharge': KeyRound,
+        'gpt-recharge': CreditCard,
     }[name];
     const assistance = name === 'coupons' || name === 'support';
     const suffix = name === 'gpt-recharge' ? '' : ` ${entryClass}-${name === 'coupons' ? 'coupon' : name}`;
-    if (name === 'blog') {
-        const route = { name, publicLanguage: language } as const;
-        return (
-            <a
-                className={`${entryClass}${suffix}`}
-                href={routeHref(route)}
-                onClick={event => interceptContentNavigation(event, () => onNavigate(route))}
-            >
-                <span className={`${entryClass}-icon`} aria-hidden="true">
-                    <Icon />
-                </span>
-                <span className={`${entryClass}-copy`}>
-                    <strong>{title}</strong>
-                    <span>{description}</span>
-                </span>
-                <span className={`${entryClass}-action`}>{action}</span>
-            </a>
-        );
-    }
-    if (name === 'two-factor' || name === 'mail-query' || name === 'environment-monitor') {
-        // The static environment card can be used before React owns the service page.
-        const entryHasReturnMarker = name === 'environment-monitor';
+
+    if (
+        name === 'two-factor' ||
+        name === 'mail-query' ||
+        name === 'environment-monitor' ||
+        name === 'gpt-recharge'
+    ) {
         const languageQuery = language === 'en' ? '?lang=en' : '';
         return (
             <a
-                className={`${entryClass}${suffix}`}
-                href={`${customerToolOrigins[name]}/${languageQuery}${entryHasReturnMarker ? '#back' : ''}`}
+                className={`${entryClass}${suffix} is-external-tool`}
+                href={`${customerToolOrigins[name]}/${languageQuery}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 referrerPolicy="no-referrer"
-                onClick={entryHasReturnMarker ? undefined : openStandaloneTool}
                 onMouseEnter={warmStandaloneTool}
                 onFocus={warmStandaloneTool}
                 onTouchStart={warmStandaloneTool}
@@ -234,6 +231,31 @@ function ToolEntryPlugin({
             </a>
         );
     }
+
+    if (name === 'blog' || name === 'image-studio' || name === 'mdac') {
+        const route: RouteState = name === 'blog' ? { name, publicLanguage: language } : { name };
+        return (
+            <a
+                className={`${entryClass}${suffix} is-external-tool`}
+                href={routeHref(route)}
+                target="_blank"
+                rel="noopener"
+                onMouseEnter={onWarmup}
+                onTouchStart={onWarmup}
+                onFocus={onWarmup}
+            >
+                <span className={`${entryClass}-icon`} aria-hidden="true">
+                    <Icon />
+                </span>
+                <span className={`${entryClass}-copy`}>
+                    <strong>{title}</strong>
+                    <span>{description}</span>
+                </span>
+                <span className={`${entryClass}-action`}>{action}</span>
+            </a>
+        );
+    }
+
     return (
         <button
             type="button"
@@ -243,7 +265,7 @@ function ToolEntryPlugin({
             onTouchStart={onWarmup}
             onFocus={onWarmup}
         >
-            <span className={`${entryClass}-icon`} aria-hidden={name === 'gpt-recharge' ? undefined : true}>
+            <span className={`${entryClass}-icon`} aria-hidden="true">
                 <Icon />
             </span>
             <span className={`${entryClass}-copy`}>

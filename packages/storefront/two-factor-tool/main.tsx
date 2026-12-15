@@ -7,7 +7,7 @@ import {
     storefrontSkinCssVariables,
 } from '../../storefront-content-plugin/src/shared/storefront-semantic-palette';
 import { TwoFactorPage } from '../src/client-plugins/two-factor/two-factor-page';
-import { standaloneToolNavigation } from '../src/standalone-tool-navigation';
+import { readStandaloneLanguage, syncStandaloneLanguage } from '../src/standalone-tool-navigation';
 import { ActiveCustomer, StorefrontLanguage } from '../src/types';
 
 import './styles.css';
@@ -17,20 +17,29 @@ const allowedParents = new Set<string>(
 );
 
 const standalone = window.parent === window;
-const navigation = standalone ? standaloneToolNavigation(() => window.history.back()) : undefined;
-if (navigation) {
+const initialLanguage = standalone ? readStandaloneLanguage() : 'zh';
+if (standalone) {
     document.documentElement.dataset.standaloneTool = 'customer';
-    document.documentElement.lang = navigation.language === 'zh' ? 'zh-CN' : 'en';
-    document.title = navigation.language === 'zh' ? '2FA 动态码' : '2FA codes';
+    document.documentElement.lang = initialLanguage === 'zh' ? 'zh-CN' : 'en';
+    document.title = initialLanguage === 'zh' ? '2FA 动态码' : '2FA codes';
 }
 
 function StandaloneVault() {
+    const [language, setLanguage] = useState<StorefrontLanguage>(initialLanguage);
     const [notice, setNotice] = useState('');
+
+    function toggleLanguage() {
+        const next: StorefrontLanguage = language === 'zh' ? 'en' : 'zh';
+        syncStandaloneLanguage(next);
+        document.title = next === 'zh' ? '2FA 动态码' : '2FA codes';
+        setLanguage(next);
+    }
+
     return (
         <TwoFactorPage
             customer={null}
-            language={navigation?.language ?? 'zh'}
-            onBack={navigation?.onBack}
+            language={language}
+            onToggleLanguage={toggleLanguage}
             onSignIn={() => undefined}
             onNotify={setNotice}
             standaloneNotice={notice}
