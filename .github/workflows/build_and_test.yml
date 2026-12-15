@@ -375,7 +375,9 @@ jobs:
                   bun run --cwd packages/store-domain-plugin build
             - name: Install browser for storefront configuration acceptance
               if: needs.detect-changes.outputs.storefrontIntegration == 'true'
-              run: bunx playwright install --with-deps chromium
+              run: |
+                  sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+                  bunx playwright install --with-deps chromium
             - name: Verify platform promotion unlink authorization through Admin API
               if: contains(fromJSON(needs.detect-changes.outputs.packages), 'store-management-plugin')
               env:
