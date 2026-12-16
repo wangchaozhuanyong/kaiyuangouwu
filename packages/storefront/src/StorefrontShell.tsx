@@ -147,8 +147,11 @@ export function StorefrontShell({ state }: StorefrontShellProps) {
     const authRoute = ['login', 'register', 'forgot-password', 'verify-account'].includes(
         displayedRoute.name,
     );
+    const standalonePluginRoute = ['mdac', 'blog', 'blog-article', 'image-studio'].includes(
+        displayedRoute.name,
+    );
     const showNavigation =
-        displayedRoute.name !== 'mdac' &&
+        !standalonePluginRoute &&
         (isBrowsingStorefrontRoute(displayedRoute.name) || (!!customer && !authRoute));
     const readinessIdentity = JSON.stringify([
         storefrontContextValue.storefrontCode,
