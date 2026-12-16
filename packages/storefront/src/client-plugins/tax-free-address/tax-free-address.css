@@ -37,16 +37,29 @@
 }
 
 .tax-address-page {
+    --standalone-masthead-max: 1080px;
     min-height: 100dvh;
-    padding: var(--space-24) var(--experience-page-gutter-mobile) var(--space-48);
+    padding: 0 0 var(--space-48);
 }
 .tax-address-page :is(h1, h2, h3, p) {
     margin: 0;
 }
 .tax-address-body {
+    box-sizing: border-box;
     width: 100%;
     max-width: 1080px;
     margin-inline: auto;
+    padding-inline: var(--experience-page-gutter-desktop, 32px);
+}
+@media (max-width: 1023px) {
+    .tax-address-body {
+        padding-inline: var(--experience-page-gutter-tablet, 24px);
+    }
+}
+@media (max-width: 767px) {
+    .tax-address-body {
+        padding-inline: var(--experience-page-gutter-mobile, 16px);
+    }
 }
 .tax-address-masthead,
 .tax-address-identity,

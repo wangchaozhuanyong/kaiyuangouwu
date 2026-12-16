@@ -45,13 +45,21 @@
 }
 
 .environment-monitor .environment-body {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--experience-content-max);
     margin-inline: auto;
-    padding-block-end: var(--space-24);
+    padding: 0 var(--experience-page-gutter-mobile) var(--space-24);
+}
+
+@media (min-width: 768px) {
+    .environment-monitor .environment-body {
+        padding-inline: var(--experience-page-gutter-tablet);
+    }
 }
 
 @media (min-width: 1024px) {
     .environment-monitor .environment-body {
-        width: min(calc(100% - 2 * var(--experience-page-gutter-desktop)), var(--experience-content-max));
-        padding-block-start: var(--space-16);
+        padding-inline: var(--experience-page-gutter-desktop);
     }
 }
