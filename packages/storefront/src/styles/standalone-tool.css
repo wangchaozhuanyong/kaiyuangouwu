@@ -143,6 +143,8 @@
 /* The independent entry keeps the same query lifecycle and result owners. */
 .mail-query-page.standalone-tool-page {
     --mail-query-content-max: 720px;
+    --standalone-masthead-max: var(--mail-query-content-max);
+    --standalone-masthead-gutter: var(--space-16);
 
     max-width: none;
     margin: 0;
@@ -201,7 +203,7 @@
     color: var(--text);
 }
 .standalone-tool-page[data-mail-view='results'] .mail-query-layout {
-    margin-top: var(--space-24);
+    margin-top: 0;
 }
 .mail-query-page.standalone-tool-page .result-summary-card {
     background: var(--surface);

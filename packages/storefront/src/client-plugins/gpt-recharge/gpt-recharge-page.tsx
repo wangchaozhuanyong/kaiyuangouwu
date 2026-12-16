@@ -784,7 +784,6 @@ export function GptRechargePage({
         <main className="page subpage gpt-recharge-page" data-standalone={standalone || undefined}>
             {standalone ? (
                 <StandaloneToolHeader
-                    className="gpt-recharge-portal-header"
                     icon={<CreditCard />}
                     title={t('兑换服务中心', 'Redemption center')}
                     subtitle={t('第三方订阅充值服务', 'Independent subscription service')}

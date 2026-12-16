@@ -114,6 +114,8 @@ button:disabled {
     --tool-inset: clamp(16px, 4vw, 48px);
     --tool-width: 1120px;
     --tool-edge: max(var(--tool-inset), calc((100% - var(--tool-width)) / 2));
+    --standalone-masthead-max: none;
+    --standalone-masthead-gutter: var(--tool-edge);
     padding-bottom: var(--space-48);
 }
 

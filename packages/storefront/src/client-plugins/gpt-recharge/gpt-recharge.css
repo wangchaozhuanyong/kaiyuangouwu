@@ -1018,13 +1018,43 @@ body:has(.gpt-recharge-page[data-standalone]) {
 .gpt-recharge-page[data-standalone] {
     display: block;
     width: 100%;
-    max-width: var(--experience-content-max);
+    max-width: none;
     min-height: 100dvh;
-    margin-inline: auto;
-    padding: 0 clamp(var(--space-12), 3vw, var(--space-32)) var(--space-32);
+    margin: 0;
+    padding: 0 0 var(--space-32);
 }
 .gpt-recharge-page[data-standalone] > .gpt-recharge-shell {
-    padding: 0;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--experience-content-max);
+    margin-inline: auto;
+    padding: 0 var(--experience-page-gutter-desktop, 32px);
+}
+@media (max-width: 1023px) {
+    .gpt-recharge-page[data-standalone] > .gpt-recharge-shell {
+        padding-inline: var(--experience-page-gutter-tablet, 24px);
+    }
+}
+@media (max-width: 767px) {
+    .gpt-recharge-page[data-standalone] > .gpt-recharge-shell {
+        padding-inline: var(--experience-page-gutter-mobile, 16px);
+    }
+}
+.gpt-recharge-page .standalone-masthead-center .gpt-recharge-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--skin-control-radius);
+    background: var(--soft);
+}
+.gpt-recharge-page .standalone-masthead-center .gpt-recharge-tabs button {
+    justify-content: center;
+    padding-inline: var(--space-12);
+    text-align: center;
+}
+.gpt-recharge-page .standalone-masthead-center .gpt-recharge-tabs button[aria-current] {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-subtle);
 }
 .gpt-recharge-portal-header {
     display: grid;

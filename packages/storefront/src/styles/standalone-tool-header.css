@@ -1,10 +1,16 @@
 /* Unified standalone tool masthead shared across all independent plugin pages. */
+.standalone-masthead,
+.standalone-masthead * {
+    box-sizing: border-box;
+}
+
 .standalone-masthead {
     position: sticky;
     top: 0;
     z-index: var(--layer-sticky, 30);
     width: 100%;
-    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    margin-bottom: var(--standalone-masthead-gap, var(--space-24));
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 1px 0 var(--line-subtle, var(--line));
@@ -19,7 +25,20 @@
     max-width: var(--standalone-masthead-max, var(--experience-content-max, 1280px));
     min-height: 64px;
     margin-inline: auto;
-    padding: var(--space-8) var(--experience-page-gutter-desktop, 32px);
+    padding: var(--space-8) var(--standalone-masthead-gutter, var(--experience-page-gutter-desktop, 32px));
+}
+
+/* When rendered inside the desktop storefront shell, align flush with .subpage-body. */
+.desktop-shell-frame .standalone-masthead {
+    position: relative;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.desktop-shell-frame .standalone-masthead-inner {
+    max-width: var(--standalone-masthead-max, none);
+    padding-inline: var(--standalone-masthead-gutter, 0);
 }
 
 .standalone-masthead.has-center .standalone-masthead-inner {
@@ -202,15 +221,19 @@
 
 @media (max-width: 1023px) {
     .standalone-masthead-inner {
-        padding-inline: var(--experience-page-gutter-tablet, 24px);
+        padding-inline: var(--standalone-masthead-gutter, var(--experience-page-gutter-tablet, 24px));
     }
 }
 
 @media (max-width: 767px) {
+    .standalone-masthead {
+        margin-bottom: var(--standalone-masthead-gap, var(--space-16));
+    }
+
     .standalone-masthead-inner {
         min-height: 56px;
         gap: var(--space-8);
-        padding: var(--space-8) var(--experience-page-gutter-mobile, 16px);
+        padding: var(--space-8) var(--standalone-masthead-gutter, var(--experience-page-gutter-mobile, 16px));
     }
 
     .standalone-masthead.has-center .standalone-masthead-inner {
