@@ -647,7 +647,6 @@ export function EnvironmentMonitorPage({
                 <StandaloneToolHeader
                     icon={<ShieldCheck />}
                     title={t('环境检测', 'Environment check')}
-                    subtitle={t('Claude 网络与浏览器环境检测', 'Claude network & browser environment check')}
                     language={language}
                     onToggleLanguage={onToggleLanguage ?? localeSettings?.onToggleLanguage}
                     actions={
