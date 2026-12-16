@@ -218,7 +218,7 @@ export function BlogContent({
             routeHref({ name: 'blog-article', id: slug, publicLanguage }),
             onNavigate && (() => onNavigate(routeHref(articleRoute(slug, publicLanguage)))),
         );
-    function renderPage(content: ReactNode) {
+    function renderPage(content: ReactNode, headerActions?: ReactNode) {
         const article = page.article;
         const backRoute = article
             ? blogArticleBackRoute(input, language, article.category)
@@ -229,13 +229,9 @@ export function BlogContent({
                 aria-label={article?.title ?? page.title}
             >
                 <StandaloneToolHeader
+                    className={article ? undefined : 'blog-masthead'}
                     icon={<Newspaper />}
                     title={article ? (article.skill ? t.skill : t.article) : t.blog}
-                    subtitle={
-                        language === 'zh'
-                            ? 'AI 资讯、实用指南与 Skill 推荐'
-                            : 'AI news, practical guides, and recommended Skills'
-                    }
                     headingAs={article ? 'strong' : 'h1'}
                     language={language}
                     actions={
@@ -247,7 +243,9 @@ export function BlogContent({
                                 <ArrowLeft aria-hidden="true" />
                                 <span>{t.backToBlog}</span>
                             </a>
-                        ) : undefined
+                        ) : (
+                            headerActions
+                        )
                     }
                 />
                 <SubpageBody>{content}</SubpageBody>
@@ -594,16 +592,11 @@ export function BlogContent({
     const resultTitle = input.term ? t.results(input.term) : (categoryLabel ?? t.latest);
     const currentPage = Math.floor((input.skip ?? 0) / 12) + 1;
     const totalPages = Math.max(1, Math.ceil(page.totalItems / 12));
-    return renderPage(
-        <>
-            {(featured || items.length > 0) && <BlogThemeLibrary language={language} />}
-            <h1 className="sr-only">{page.title}</h1>
-            <div className="blog-toolbar">
-                <nav className="blog-categories" aria-label={t.categoryNav}>
-                    {[
-                        '',
-                        ...blogCategories.filter(category => language === 'zh' || category !== 'skills'),
-                    ].map(category => (
+    const headerControls = (
+        <div className="blog-header-controls">
+            <nav className="blog-categories" aria-label={t.categoryNav}>
+                {['', ...blogCategories.filter(category => language === 'zh' || category !== 'skills')].map(
+                    category => (
                         <a
                             className="type-label"
                             key={category}
@@ -612,44 +605,49 @@ export function BlogContent({
                         >
                             {category ? t.categories[category as keyof typeof t.categories] : t.all}
                         </a>
-                    ))}
-                </nav>
-                <form
-                    className="blog-search"
-                    action={href()}
-                    method="get"
-                    role="search"
-                    aria-label={t.searchLabel}
-                    onSubmit={submit}
-                >
-                    <label className="sr-only" htmlFor="blog-search">
-                        {t.searchLabel}
-                    </label>
-                    <Search aria-hidden="true" />
-                    <input
-                        id="blog-search"
-                        className="type-input"
-                        name="term"
-                        type="search"
-                        placeholder={t.placeholder}
-                        defaultValue={input.term ?? ''}
-                        key={input.term ?? ''}
-                        onKeyDown={event => {
-                            if (event.key === 'Enter' && event.nativeEvent.isComposing)
-                                event.preventDefault();
-                        }}
-                    />
-                    {input.category && <input type="hidden" name="category" value={input.category} />}
-                    {input.term && (
-                        <a className="blog-read-link type-label" {...link(listUrl({ term: '', skip: 0 }))}>
-                            {t.clear}
-                        </a>
-                    )}
-                    <button className="type-label" type="submit">
-                        {t.search}
-                    </button>
-                </form>
-            </div>
+                    ),
+                )}
+            </nav>
+            <form
+                className="blog-search"
+                action={href()}
+                method="get"
+                role="search"
+                aria-label={t.searchLabel}
+                onSubmit={submit}
+            >
+                <label className="sr-only" htmlFor="blog-search">
+                    {t.searchLabel}
+                </label>
+                <Search aria-hidden="true" />
+                <input
+                    id="blog-search"
+                    className="type-input"
+                    name="term"
+                    type="search"
+                    placeholder={t.placeholder}
+                    defaultValue={input.term ?? ''}
+                    key={input.term ?? ''}
+                    onKeyDown={event => {
+                        if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault();
+                    }}
+                />
+                {input.category && <input type="hidden" name="category" value={input.category} />}
+                {input.term && (
+                    <a className="blog-read-link type-label" {...link(listUrl({ term: '', skip: 0 }))}>
+                        {t.clear}
+                    </a>
+                )}
+                <button className="type-label" type="submit">
+                    {t.search}
+                </button>
+            </form>
+        </div>
+    );
+    return renderPage(
+        <>
+            {(featured || items.length > 0) && <BlogThemeLibrary language={language} />}
+            <h1 className="sr-only">{page.title}</h1>
             {featured && card(featured, true)}
             {(items.length > 0 || !featured) && (
                 <section className="blog-results" aria-label={resultTitle}>
@@ -705,5 +703,6 @@ export function BlogContent({
                 </nav>
             )}
         </>,
+        headerControls,
     );
 }

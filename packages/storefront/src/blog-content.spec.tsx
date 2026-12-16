@@ -71,8 +71,13 @@ describe('news blog server-renderable content', () => {
 
     it('renders the standalone masthead without a storefront back link on list pages and with an in-blog return link on articles', () => {
         const listHtml = renderToStaticMarkup(<BlogContent page={{ ...page, article: null }} />);
-        const listHeader = listHtml.match(/<header class="standalone-masthead"[^>]*>(.*?)<\/header>/u)?.[1];
+        const listHeader = listHtml.match(
+            /<header class="standalone-masthead[^"]*"[^>]*>(.*?)<\/header>/u,
+        )?.[1];
         expect(listHeader).toContain('新闻博客');
+        expect(listHeader).not.toContain('AI 资讯、实用指南与 Skill 推荐');
+        expect(listHeader).toContain('aria-label="文章分类"');
+        expect(listHeader).toContain('role="search"');
         expect(listHeader).not.toContain('/services');
         expect(listHtml).not.toContain('class="page-back-button"');
         expect(listHtml).toMatch(/<\/header><div[^>]*class="subpage-body"/u);
