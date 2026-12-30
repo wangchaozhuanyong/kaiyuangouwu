@@ -757,6 +757,31 @@ describe('GPT recharge real SQL migration and service boundary', () => {
         expect(await service.publicConfig(ctx())).toEqual({ enabled: false, maintenance: false });
         expect(submits).toBe(0);
     });
+    it('blocks upstream origin changes while an active task exists and permits migration after terminal receipts', async () => {
+        const nextOrigin = 'https://local-id.example.test';
+        vi.stubEnv('GPT_RECHARGE_ALLOWED_ORIGINS', `${source},${nextOrigin}`);
+        await service.submit(ctx(), 'switch-check', session);
+        await expect(
+            service.saveConfig(ctx(), {
+                enabled: true,
+                upstreamOrigin: nextOrigin,
+                serviceKey: 'z'.repeat(48),
+                expectedRevision: 0,
+            }),
+        ).rejects.toThrow('配置未保存');
+
+        remote = { ...upstream, status: 'succeeded', updatedAt: '2026-10-16T10:05:00.000Z' };
+        expect((await service.query(ctx(), 'switch-check')).task?.status).toBe('succeeded');
+
+        const migrated = await service.saveConfig(ctx(), {
+            enabled: true,
+            upstreamOrigin: nextOrigin,
+            serviceKey: 'z'.repeat(48),
+            expectedRevision: 0,
+        });
+        expect(migrated.upstreamOrigin).toBe(nextOrigin);
+        expect(migrated.revision).toBe(1);
+    });
     it('checks only partner connectivity for the independent portal', async () => {
         expect(await service.publicConfig(ctx(), true)).toEqual({ enabled: false, maintenance: false });
         expect(fetch).not.toHaveBeenCalled();

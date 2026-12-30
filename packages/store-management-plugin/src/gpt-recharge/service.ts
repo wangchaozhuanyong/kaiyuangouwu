@@ -7,6 +7,7 @@ import {
     UserInputError,
 } from '@vendure/core';
 import { randomUUID } from 'node:crypto';
+import { In, MoreThan } from 'typeorm';
 
 import { StorefrontClientPluginAccessService } from '../storefront-client-plugin-access.service';
 
@@ -30,6 +31,15 @@ import { isStandaloneRechargeRequest } from './standalone-api';
 
 const retryReason = 'verified_retry_available';
 const pendingSubmission = ['submitting', 'submission_unknown'];
+const activeOriginSwitchStatuses = [
+    'queued',
+    'running',
+    'submitting',
+    'submission_unknown',
+    'awaiting_authorization',
+    'awaiting_credentials',
+];
+const ACTIVE_ORIGIN_SWITCH_WINDOW_MS = 24 * 60 * 60 * 1000;
 const partnerCode = /^RA-[A-F0-9]{32}$/;
 const partnerKey = /^rp_[a-f0-9]{24}\.[A-Za-z0-9_-]{43}$/;
 const requestKeyPattern = /^[a-zA-Z0-9._-]{1,120}$/;
@@ -112,7 +122,13 @@ export class GptRechargeService {
             if (
                 prior &&
                 origin !== prior.upstreamOrigin &&
-                (await this.receipts(ctx).count({ where: { channelId: ctx.channelId } }))
+                (await this.receipts(ctx).count({
+                    where: {
+                        channelId: ctx.channelId,
+                        status: In(activeOriginSwitchStatuses),
+                        updatedAt: MoreThan(new Date(Date.now() - ACTIVE_ORIGIN_SWITCH_WINDOW_MS)),
+                    },
+                }))
             )
                 throw new Error('Existing tasks depend on this source');
             const keys =

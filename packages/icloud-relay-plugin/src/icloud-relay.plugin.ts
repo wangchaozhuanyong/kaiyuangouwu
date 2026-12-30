@@ -6,6 +6,7 @@ import { IcloudMailStreamController } from './api/icloud-mail-stream.controller'
 import { IcloudPortalController } from './api/icloud-portal.controller';
 import { IcloudPublicResolver } from './api/icloud-public.resolver';
 import { IcloudStandaloneQueryController } from './api/icloud-standalone-query.controller';
+import { IcloudStandaloneTotpController } from './api/icloud-standalone-totp.controller';
 import { ICLOUD_RELAY_PLUGIN_OPTIONS, manageIcloudRelayPermission } from './constants';
 import { IcloudMailOutbox } from './entities/icloud-mail-outbox.entity';
 import { IcloudPrimaryAccount } from './entities/icloud-primary-account.entity';
@@ -24,6 +25,7 @@ import { IcloudMailHealthService } from './services/icloud-mail-health.service';
 import { IcloudMailHistoryService } from './services/icloud-mail-history.service';
 import { IcloudMailSanitizerService } from './services/icloud-mail-sanitizer.service';
 import { IcloudManagedMailboxClient } from './services/icloud-managed-mailbox.client';
+import { IcloudManagedTotpClient } from './services/icloud-managed-totp.client';
 import { IcloudOtpExtractorService } from './services/icloud-otp-extractor.service';
 import { IcloudPublicQueryService } from './services/icloud-public-query.service';
 import { IcloudStorefrontEventsService } from './services/icloud-storefront-events.service';
@@ -68,7 +70,12 @@ import { IcloudRelayPluginOptions } from './types';
         IcloudQueryAuditLog,
         IcloudMailOutbox,
     ],
-    controllers: [IcloudPortalController, IcloudMailStreamController, IcloudStandaloneQueryController],
+    controllers: [
+        IcloudPortalController,
+        IcloudMailStreamController,
+        IcloudStandaloneQueryController,
+        IcloudStandaloneTotpController,
+    ],
     providers: [
         { provide: ICLOUD_RELAY_PLUGIN_OPTIONS, useFactory: () => IcloudRelayPlugin.options },
         IcloudCipherService,
@@ -82,6 +89,7 @@ import { IcloudRelayPluginOptions } from './types';
         IcloudAdminService,
         IcloudPublicQueryService,
         IcloudManagedMailboxClient,
+        IcloudManagedTotpClient,
         IcloudUnifiedQueryService,
         IcloudJobService,
         IcloudMailEventsService,

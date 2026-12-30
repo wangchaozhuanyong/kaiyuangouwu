@@ -248,7 +248,7 @@ test('real Nginx keeps application routes and legacy redirects while unknown rou
         '}',
         'upstream vendure_backend { server 127.0.0.1:8081; }',
         'server { listen 8081;',
-        'location ~ ^/(?:standalone-mail/query|storefront-realtime/mail-events)$ { return 200 ' +
+        'location ~ ^/(?:standalone-mail/query|standalone-totp/code|storefront-realtime/mail-events)$ { return 200 ' +
             '"cookie=$http_cookie; auth=$http_authorization; token=$http_vendure_token; path=$uri"; }',
         'location ~ ^/api/address/(?:status|claim)$ { return 200 "cookie=$http_cookie; auth=$http_authorization; token=$http_vendure_token; host=$http_host"; }',
         'location = /storefront/redirect {',
@@ -454,6 +454,12 @@ test('real Nginx keeps application routes and legacy redirects while unknown rou
             }
         }
         assert.equal((await toolRequest('2fa.moyaoai.com', '/api/mail/query', 'POST')).status, 404);
+        assert.equal((await toolRequest('2fa.moyaoai.com', '/api/totp/code')).status, 405);
+        const totpResult = await toolRequest('2fa.moyaoai.com', '/api/totp/code', 'POST');
+        assert.equal(totpResult.status, 200);
+        assert.match(totpResult.headers['cache-control'], /no-store/);
+        assert.equal(totpResult.text, 'cookie=; auth=; token=; path=/standalone-totp/code');
+        assert.equal((await toolRequest('console.fixture', '/standalone-totp/code', 'POST')).status, 404);
         for (const [mailOperation, upstream] of [
             ['query', '/standalone-mail/query'],
             ['events', '/storefront-realtime/mail-events'],

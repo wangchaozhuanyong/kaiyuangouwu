@@ -504,4 +504,49 @@ describe('TwoFactorPage', () => {
         expect(secret?.value).toBe('JBSWY3DPEHPK3PXP');
         expect(query?.textContent).toContain('123 456');
     });
+
+    it('resolves TOTP- query codes through the same-origin proxy without uploading raw Base32 secrets', async () => {
+        const fetchMock = vi.fn().mockResolvedValue(
+            Response.json({
+                success: true,
+                data: {
+                    label: 'cl***@example.invalid',
+                    code: '654321',
+                    period: 30,
+                    remainingSeconds: 22,
+                    expiresAt: '2026-12-30T10:00:30.000Z',
+                },
+            }),
+        );
+        vi.stubGlobal('fetch', fetchMock);
+        storageState.available = true;
+        act(() =>
+            root.render(
+                <TwoFactorPage
+                    customer={null}
+                    language="zh"
+                    standalone
+                    onSignIn={() => undefined}
+                    onNotify={() => undefined}
+                />,
+            ),
+        );
+        const query = container.querySelector('#two-factor-query-panel');
+        const input = query?.querySelector<HTMLInputElement>('input');
+        const code = 'TOTP-AbCdEfGhJkMnPqRsTuVwXyZ01234';
+        act(() => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, code);
+            input?.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await act(async () => {
+            input?.form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            await Promise.resolve();
+            await Promise.resolve();
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock.mock.calls[0][0]).toBe('/api/totp/code');
+        expect(query?.textContent).toContain('654 321');
+        expect(query?.textContent).toContain('cl***@example.invalid');
+        expect(query?.textContent).not.toContain('保存到列表');
+    });
 });

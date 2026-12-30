@@ -1648,6 +1648,50 @@ void test('reviewed offsite file-backup configuration preserves secrets and file
     assert.equal(unchanged.changed, false);
 });
 
+void test('reviewed ID backend cutover appends the local origin and updates mailbox/2FA endpoints without leaking secrets', t => {
+    const root = mkdtempSync(path.join(os.tmpdir(), 'vendure-id-backend-cutover-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const environmentFile = path.join(root, '.env');
+    writeFileSync(
+        environmentFile,
+        [
+            'GPT_RECHARGE_ENCRYPTION_KEY=0123456789abcdef',
+            'GPT_RECHARGE_ALLOWED_ORIGINS=https://54-249-61-238.sslip.io',
+            '',
+        ].join('\n'),
+        { mode: 0o640 },
+    );
+    const plan = operations.inspectIdBackendCutover(sourceSha, { environmentFile });
+    assert.deepEqual(plan.changes, [
+        'GPT_RECHARGE_ALLOWED_ORIGINS',
+        'ICLOUD_MANAGED_MAILBOX_QUERY_URL',
+        'ID_MANAGED_TOTP_QUERY_URL',
+    ]);
+    assert.equal(JSON.stringify(plan).includes('0123456789abcdef'), false);
+
+    const request = operations.validateRequest({
+        OPS_SOURCE_SHA: sourceSha,
+        OPS_OPERATION: 'apply-id-backend-cutover-reviewed',
+        OPS_EXPECTED_PLAN_SHA256: operations.planDigest(plan, sourceSha),
+    });
+    const result = operations.applyIdBackendCutover(request, { environmentFile });
+    assert.equal(result.changed, true);
+    const contents = readFileSync(environmentFile, 'utf8');
+    assert.match(contents, /^GPT_RECHARGE_ENCRYPTION_KEY=0123456789abcdef$/mu);
+    assert.match(
+        contents,
+        /^GPT_RECHARGE_ALLOWED_ORIGINS=https:\/\/54-249-61-238\.sslip\.io,https:\/\/id-admin\.tail267bb6\.ts\.net$/mu,
+    );
+    assert.match(
+        contents,
+        /^ICLOUD_MANAGED_MAILBOX_QUERY_URL=https:\/\/id-admin\.tail267bb6\.ts\.net\/api\/public\/mailbox\/query$/mu,
+    );
+    assert.match(
+        contents,
+        /^ID_MANAGED_TOTP_QUERY_URL=https:\/\/id-admin\.tail267bb6\.ts\.net\/api\/public\/totp\/code$/mu,
+    );
+});
+
 void test('offsite file-backup configuration rejects duplicate settings and symlinks', t => {
     const root = mkdtempSync(path.join(os.tmpdir(), 'vendure-offsite-file-backup-invalid-'));
     t.after(() => rmSync(root, { recursive: true, force: true }));

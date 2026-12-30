@@ -947,7 +947,10 @@ export const devConfig: VendureConfig = {
             // Reviewed public endpoint of the connected ID service; deployments can override it.
             managedMailboxQueryUrl:
                 process.env.ICLOUD_MANAGED_MAILBOX_QUERY_URL?.trim() ||
-                (IS_PRODUCTION ? 'https://54-249-61-238.sslip.io/api/public/mailbox/query' : undefined),
+                (IS_PRODUCTION ? 'https://id-admin.tail267bb6.ts.net/api/public/mailbox/query' : undefined),
+            managedTotpQueryUrl:
+                process.env.ID_MANAGED_TOTP_QUERY_URL?.trim() ||
+                (IS_PRODUCTION ? 'https://id-admin.tail267bb6.ts.net/api/public/totp/code' : undefined),
             retentionDays: 30,
         }),
         ...(!BOOTSTRAP_BASE_SCHEMA
