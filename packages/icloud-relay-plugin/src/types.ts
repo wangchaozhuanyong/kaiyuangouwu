@@ -45,6 +45,8 @@ export interface IcloudRelayPluginOptions {
     mailWebhookSecret?: string;
     /** ID system's existing HTTPS /api/public/mailbox/query endpoint. */
     managedMailboxQueryUrl?: string;
+    /** ID system's HTTPS /api/public/totp/code endpoint for revocable TOTP- query codes. */
+    managedTotpQueryUrl?: string;
     /**
      * Email retention period in days. Emails older than this will be pruned.
      * Default: 30 days (0 = keep forever).
@@ -135,4 +137,18 @@ export interface PublicMailQueryResult {
         aliasEmail: string;
         note?: string;
     }>;
+}
+
+export interface PublicTotpQueryResult {
+    success: boolean;
+    message?: string;
+    retryAfterSeconds?: number;
+    data?: {
+        label: string;
+        code: string;
+        period: number;
+        remainingSeconds: number;
+        expiresAt: string;
+        codeExpiresAt?: string;
+    };
 }

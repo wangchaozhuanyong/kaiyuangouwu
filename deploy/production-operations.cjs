@@ -45,6 +45,14 @@ const OFFSITE_FILE_BACKUP_SETTINGS = Object.freeze({
     VENDURE_FILE_BACKUP_S3_URI: OFFSITE_FILE_BACKUP_URI,
     VENDURE_FILE_BACKUP_S3_RETENTION_DAYS: String(OFFSITE_FILE_BACKUP_RETENTION_DAYS),
 });
+const ID_BACKEND_CUTOVER_ORIGIN = 'https://id-admin.tail267bb6.ts.net';
+const ID_BACKEND_CUTOVER_MAILBOX_URL = `${ID_BACKEND_CUTOVER_ORIGIN}/api/public/mailbox/query`;
+const ID_BACKEND_CUTOVER_TOTP_URL = `${ID_BACKEND_CUTOVER_ORIGIN}/api/public/totp/code`;
+const ID_BACKEND_CUTOVER_KEYS = Object.freeze([
+    'GPT_RECHARGE_ALLOWED_ORIGINS',
+    'ICLOUD_MANAGED_MAILBOX_QUERY_URL',
+    'ID_MANAGED_TOTP_QUERY_URL',
+]);
 const DEPLOYMENT_CACHE_DIRECTORIES = Object.freeze([
     { label: 'repository-node-modules', directory: '/var/www/kaiyuangouwu/node_modules' },
     { label: 'ubuntu-bun-install-cache', directory: '/home/ubuntu/.bun/install/cache' },
@@ -129,6 +137,8 @@ function validateRequest(environment) {
             'apply-file-backup-cleanup-reviewed',
             'plan-offsite-file-backup-config',
             'apply-offsite-file-backup-config-reviewed',
+            'plan-id-backend-cutover',
+            'apply-id-backend-cutover-reviewed',
             'plan-two-factor-backup',
             'backup-two-factor-reviewed',
             'verify-two-factor-backup',
@@ -190,6 +200,7 @@ function validateRequest(environment) {
             'apply-archived-log-cleanup-reviewed',
             'apply-file-backup-cleanup-reviewed',
             'apply-offsite-file-backup-config-reviewed',
+            'apply-id-backend-cutover-reviewed',
             'backup-two-factor-reviewed',
             'apply-window-test-order-cleanup-reviewed',
             'apply-order-sales-ownership-backfill-reviewed',
@@ -276,11 +287,12 @@ function parseEnvironmentAssignment(line) {
     return match ? { name: match[1], value: match[2].trim() } : null;
 }
 
-function readOffsiteFileBackupSettings(contents) {
+function readEnvironmentKeys(contents, keys) {
+    const allowed = new Set(keys);
     const settings = {};
     for (const line of contents.split(/\r?\n/u)) {
         const assignment = parseEnvironmentAssignment(line);
-        if (!assignment || !Object.hasOwn(OFFSITE_FILE_BACKUP_SETTINGS, assignment.name)) continue;
+        if (!assignment || !allowed.has(assignment.name)) continue;
         assert.ok(
             !Object.hasOwn(settings, assignment.name),
             `Duplicate production setting: ${assignment.name}`,
@@ -288,6 +300,45 @@ function readOffsiteFileBackupSettings(contents) {
         settings[assignment.name] = assignment.value;
     }
     return settings;
+}
+
+function readOffsiteFileBackupSettings(contents) {
+    return readEnvironmentKeys(contents, Object.keys(OFFSITE_FILE_BACKUP_SETTINGS));
+}
+
+function computeIdBackendCutoverSettings(current) {
+    const existingOrigins = (current.GPT_RECHARGE_ALLOWED_ORIGINS || '')
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean);
+    const origins = existingOrigins.includes(ID_BACKEND_CUTOVER_ORIGIN)
+        ? existingOrigins
+        : [...existingOrigins, ID_BACKEND_CUTOVER_ORIGIN];
+    return {
+        GPT_RECHARGE_ALLOWED_ORIGINS: origins.join(','),
+        ICLOUD_MANAGED_MAILBOX_QUERY_URL: ID_BACKEND_CUTOVER_MAILBOX_URL,
+        ID_MANAGED_TOTP_QUERY_URL: ID_BACKEND_CUTOVER_TOTP_URL,
+    };
+}
+
+function inspectIdBackendCutover(sourceSha, { environmentFile = PRODUCTION_ENVIRONMENT_FILE } = {}) {
+    assert.match(sourceSha, /^[a-f0-9]{40}$/u, 'Invalid operations source SHA');
+    const environment = readProtectedEnvironmentFile(environmentFile);
+    const current = readEnvironmentKeys(environment.contents, ID_BACKEND_CUTOVER_KEYS);
+    const target = computeIdBackendCutoverSettings(current);
+    const normalizedCurrent = Object.fromEntries(
+        ID_BACKEND_CUTOVER_KEYS.map(name => [name, current[name] ?? null]),
+    );
+    return {
+        schema: 'vendure-id-backend-cutover',
+        sourceSha,
+        origin: ID_BACKEND_CUTOVER_ORIGIN,
+        targetOrigins: target.GPT_RECHARGE_ALLOWED_ORIGINS.split(','),
+        currentSettingsSha256: createHash('sha256').update(JSON.stringify(normalizedCurrent)).digest('hex'),
+        changes: Object.entries(target)
+            .filter(([name, value]) => current[name] !== value)
+            .map(([name]) => name),
+    };
 }
 
 function readProtectedEnvironmentFile(environmentFile) {
@@ -354,7 +405,7 @@ function inspectOffsiteFileBackupConfig(
 }
 
 function renderOffsiteFileBackupSettings(contents, settings = OFFSITE_FILE_BACKUP_SETTINGS) {
-    readOffsiteFileBackupSettings(contents);
+    readEnvironmentKeys(contents, Object.keys(settings));
     const newline = contents.includes('\r\n') ? '\r\n' : '\n';
     const hadTrailingNewline = contents.endsWith('\n');
     const lines = contents.split(/\r?\n/u);
@@ -449,6 +500,36 @@ function applyOffsiteFileBackupConfig(
         changed,
         destination: completed.destination,
         retentionDays: completed.retentionDays,
+    };
+}
+
+function applyIdBackendCutover(
+    request,
+    { environmentFile = PRODUCTION_ENVIRONMENT_FILE, update = updateOffsiteFileBackupConfig } = {},
+) {
+    assert.equal(
+        request.operation,
+        'apply-id-backend-cutover-reviewed',
+        'The reviewed ID backend cutover operation is required',
+    );
+    const inspect = () => inspectIdBackendCutover(request.sourceSha, { environmentFile });
+    const plan = inspect();
+    assert.equal(
+        planDigest(plan, request.sourceSha),
+        request.expectedPlanSha256,
+        'ID backend configuration changed; review a new plan',
+    );
+    assert.deepEqual(inspect(), plan, 'ID backend configuration changed before apply');
+    const environment = readProtectedEnvironmentFile(environmentFile);
+    const current = readEnvironmentKeys(environment.contents, ID_BACKEND_CUTOVER_KEYS);
+    const target = computeIdBackendCutoverSettings(current);
+    const changed = update(environmentFile, target);
+    const completed = inspect();
+    assert.deepEqual(completed.changes, [], 'ID backend cutover configuration remains incomplete');
+    return {
+        changed,
+        origin: completed.origin,
+        targetOrigins: completed.targetOrigins,
     };
 }
 
@@ -2887,6 +2968,22 @@ function runLocked(environment = process.env) {
         );
         return;
     }
+    if (request.operation === 'plan-id-backend-cutover') {
+        const plan = inspectIdBackendCutover(request.sourceSha);
+        process.stdout.write(
+            `${JSON.stringify({ sourceSha: request.sourceSha, planSha256: planDigest(plan, request.sourceSha), plan })}\n`,
+        );
+        process.stdout.write('PRODUCTION_OPERATIONS_COMPLETE operation=plan-id-backend-cutover\n');
+        return;
+    }
+    if (request.operation === 'apply-id-backend-cutover-reviewed') {
+        const result = applyIdBackendCutover(request);
+        process.stdout.write(
+            `${JSON.stringify({ sourceSha: request.sourceSha, planSha256: request.expectedPlanSha256, ...result })}\n`,
+        );
+        process.stdout.write('PRODUCTION_OPERATIONS_COMPLETE operation=apply-id-backend-cutover-reviewed\n');
+        return;
+    }
     if (request.operation === 'plan-deployment-cache-cleanup') {
         const plan = inspectDeploymentCacheCleanup(request.sourceSha);
         process.stdout.write(
@@ -3410,6 +3507,8 @@ module.exports = {
     applyAptArchiveCleanup,
     applyDeploymentCacheCleanup,
     applyOffsiteFileBackupConfig,
+    inspectIdBackendCutover,
+    applyIdBackendCutover,
     frontendRevisionEvidence,
     assertStorefrontInspectionRevision,
     refreshInspectionHistory,

@@ -30,6 +30,7 @@ import type { TwoFactorAccount } from './types';
 import { Sheet } from '../../storefront-ui/page-shell';
 import { StandaloneToolHeader } from '../../storefront-ui/standalone-tool-header';
 
+import { isTotpQueryCode, standaloneTotpQueryApi } from '../../api/standalone-totp-query';
 import { getAnonymousTwoFactorOwnerId } from './anonymous-owner';
 import { MAX_BATCH_CHARACTERS, parseBatchImport } from './batch-parser';
 import { formatTotpCode, generateTotp, getTotpSecondsRemaining, normalizeBase32Secret } from './totp';
@@ -64,11 +65,14 @@ function TwoFactorPageSession({
     const [anonymousOwnerId] = useState(getAnonymousTwoFactorOwnerId);
     const ownerId = customer?.id ?? anonymousOwnerId;
     const sensitiveRevision = useRef(0);
+    const lastRemoteStep = useRef<number | null>(null);
     const [now, setNow] = useState(() => Date.now());
     const [codes, setCodes] = useState<Record<string, string>>({});
     const [quickInput, setQuickInput] = useState('');
     const [showQuickSecret, setShowQuickSecret] = useState(false);
     const [quickSecret, setQuickSecret] = useState<string | null>(null);
+    const [quickQueryCode, setQuickQueryCode] = useState<string | null>(null);
+    const [quickRemoteLabel, setQuickRemoteLabel] = useState<string | null>(null);
     const [quickCode, setQuickCode] = useState<string | null>(null);
     const [quickError, setQuickError] = useState('');
     const [querying, setQuerying] = useState(false);
@@ -95,6 +99,9 @@ function TwoFactorPageSession({
         setQuickInput('');
         setShowQuickSecret(false);
         setQuickSecret(null);
+        setQuickQueryCode(null);
+        setQuickRemoteLabel(null);
+        lastRemoteStep.current = null;
         setQuickCode(null);
         setQuickError('');
         setQuerying(false);
@@ -182,13 +189,67 @@ function TwoFactorPageSession({
         };
     }, [quickSecret, timeStep]);
 
+    useEffect(() => {
+        if (!quickQueryCode) return;
+        if (lastRemoteStep.current === timeStep) return;
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+        lastRemoteStep.current = timeStep;
+        const controller = new AbortController();
+        const epoch = sensitiveRevision.current;
+        void standaloneTotpQueryApi
+            .queryCode(quickQueryCode, controller.signal)
+            .then(result => {
+                if (controller.signal.aborted || sensitiveRevision.current !== epoch) return;
+                if (result.success && result.data?.code) {
+                    setQuickCode(result.data.code);
+                    setQuickRemoteLabel(result.data.label || null);
+                    setQuickError('');
+                } else {
+                    setQuickCode(null);
+                    setQuickRemoteLabel(null);
+                    setQuickError(result.message || copy.remoteQueryFailed);
+                }
+            })
+            .catch(() => {
+                if (controller.signal.aborted || sensitiveRevision.current !== epoch) return;
+                setQuickError(copy.remoteQueryFailed);
+            });
+        return () => {
+            controller.abort();
+        };
+    }, [quickQueryCode, timeStep, copy.remoteQueryFailed]);
+
     const queryCode = async (event: FormEvent) => {
         event.preventDefault();
         const epoch = sensitiveRevision.current;
+        const trimmed = quickInput.trim();
         setQuerying(true);
         setQuickError('');
         try {
+            if (isTotpQueryCode(trimmed)) {
+                setQuickSecret(null);
+                const result = await standaloneTotpQueryApi.queryCode(trimmed);
+                if (sensitiveRevision.current !== epoch) return;
+                if (!result.success || !result.data?.code) {
+                    setQuickQueryCode(null);
+                    setQuickRemoteLabel(null);
+                    lastRemoteStep.current = null;
+                    setQuickCode(null);
+                    setQuickError(result.message || copy.remoteQueryFailed);
+                    return;
+                }
+                const currentNow = Date.now();
+                lastRemoteStep.current = Math.floor(currentNow / 30_000);
+                setQuickQueryCode(trimmed);
+                setQuickRemoteLabel(result.data.label || null);
+                setQuickCode(result.data.code);
+                setNow(currentNow);
+                return;
+            }
             const secret = normalizeBase32Secret(quickInput);
+            setQuickQueryCode(null);
+            setQuickRemoteLabel(null);
+            lastRemoteStep.current = null;
             setQuickSecret(secret);
             const code = await generateTotp(secret);
             if (sensitiveRevision.current !== epoch) return;
@@ -197,8 +258,11 @@ function TwoFactorPageSession({
         } catch {
             if (sensitiveRevision.current !== epoch) return;
             setQuickSecret(null);
+            setQuickQueryCode(null);
+            setQuickRemoteLabel(null);
+            lastRemoteStep.current = null;
             setQuickCode(null);
-            setQuickError(copy.invalidSecret);
+            setQuickError(isTotpQueryCode(trimmed) ? copy.remoteQueryFailed : copy.invalidSecret);
         } finally {
             if (sensitiveRevision.current === epoch) setQuerying(false);
         }
@@ -213,6 +277,9 @@ function TwoFactorPageSession({
             if (!value.trim()) throw new Error('empty');
             setQuickInput(value.trim());
             setQuickSecret(null);
+            setQuickQueryCode(null);
+            setQuickRemoteLabel(null);
+            lastRemoteStep.current = null;
             setQuickCode(null);
             setQuickError('');
         } catch {
@@ -455,6 +522,9 @@ function TwoFactorPageSession({
                                 onChange={event => {
                                     setQuickInput(event.target.value);
                                     setQuickSecret(null);
+                                    setQuickQueryCode(null);
+                                    setQuickRemoteLabel(null);
+                                    lastRemoteStep.current = null;
                                     setQuickCode(null);
                                     setQuickError('');
                                 }}
@@ -476,6 +546,9 @@ function TwoFactorPageSession({
                                         setQuickInput('');
                                         setShowQuickSecret(false);
                                         setQuickSecret(null);
+                                        setQuickQueryCode(null);
+                                        setQuickRemoteLabel(null);
+                                        lastRemoteStep.current = null;
                                         setQuickCode(null);
                                         setQuickError('');
                                         setQuerying(false);
@@ -534,7 +607,9 @@ function TwoFactorPageSession({
                             <div className="flex flex-wrap items-center justify-between gap-4">
                                 <div>
                                     <small className="weight-bold text-[var(--muted)]">
-                                        {copy.currentCode}
+                                        {quickRemoteLabel
+                                            ? `${copy.currentCode} · ${quickRemoteLabel}`
+                                            : copy.currentCode}
                                     </small>
                                     <p className="two-factor-code mb-0 mt-1">{formatTotpCode(quickCode)}</p>
                                 </div>
@@ -552,7 +627,7 @@ function TwoFactorPageSession({
                             <Countdown seconds={secondsRemaining} label={copy.seconds} />
                         </div>
                     ) : null}
-                    {quickCode && !accountsLocked ? (
+                    {quickCode && quickSecret && !accountsLocked ? (
                         <button
                             className="two-factor-save"
                             type="button"
@@ -1279,6 +1354,9 @@ function copyFor(language: StorefrontLanguage) {
         hoursAgo: isZh ? '小时前' : 'hours ago',
         daysAgo: isZh ? '天前' : 'days ago',
         invalidSecret: isZh ? '请输入有效的 Base32 密钥' : 'Enter a valid Base32 secret',
+        remoteQueryFailed: isZh
+            ? '2FA 查码服务暂时不可用，请稍后重试。'
+            : '2FA query service is temporarily unavailable.',
         secretRequired: isZh ? '请输入 2FA 密钥' : 'Enter a 2FA secret',
         projectRequired: isZh ? '请输入项目名称' : 'Enter a project name',
         projectTooLong: isZh ? '项目名称不能超过 80 个字符' : 'Project name cannot exceed 80 characters',
