@@ -1,0 +1,10 @@
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -4,5 +4,6 @@
+ export * from "./manipulation.js";
+ export * from "./querying.js";
+ export * from "./stringify.js";
+ export * from "./traversal.js";
++export { hasChildren, isCDATA, isComment, isDirective, isDocument, isTag, isText } from "domhandler";
+ //# sourceMappingURL=index.js.map
+\ No newline at end of file

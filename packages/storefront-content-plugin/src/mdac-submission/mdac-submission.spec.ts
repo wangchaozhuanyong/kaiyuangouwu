@@ -1,9 +1,8 @@
-import type { MdacSubmitOutcome } from './mdac-submitter';
 import { readFileSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MdacSubmissionService } from './mdac-submission.service';
 import { MdacSubmissionStore } from './mdac-submission.store';
@@ -13,6 +12,7 @@ import {
     submissionWindowOpensAt,
     type MdacOfficialPayload,
 } from './mdac-submission.types';
+import { type MdacSubmitOutcome } from './mdac-submitter';
 
 const validPayload: MdacOfficialPayload = {
     name: 'ZHANG SAN',
@@ -51,6 +51,15 @@ async function tempStore() {
 }
 
 describe('MDAC submission payload', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-12-10T00:00:00Z'));
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('accepts a complete traveller and upper-cases the name', () => {
         const result = normalizeOfficialPayload({ ...validPayload, name: 'zhang  san' });
         expect(result.errors).toEqual([]);
@@ -128,7 +137,8 @@ describe('MDAC submission store', () => {
     });
 });
 
-describe('MDAC submission outcomes', () => {    const service = new MdacSubmissionService({} as never);
+describe('MDAC submission outcomes', () => {
+    const service = new MdacSubmissionService({} as never);
     type ApplyOutcome = (
         store: MdacSubmissionStore,
         record: Awaited<ReturnType<MdacSubmissionStore['create']>>,

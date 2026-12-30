@@ -824,6 +824,36 @@ void test('PhoneNumber backport verifies both entries and rejects altered or unr
     }
 });
 
+void test('patched promzard blocks context key injection and requires exact patch verification', async () => {
+    const { cp, mkdir } = await import('node:fs/promises');
+    const { PROMZARD_PATCH, verifyPromzardPatch, isVerifiedFinding } =
+        await import('./production-runtime-audit.mjs');
+    const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+    const scratch = path.join(repositoryRoot, 'tmp');
+    await mkdir(scratch, { recursive: true });
+    const root = await mkdtemp(path.join(scratch, 'promzard-backport-'));
+    const installed = path.join(repositoryRoot, 'node_modules/promzard');
+    const copy = path.join(root, 'node_modules/promzard');
+    const registration = JSON.stringify({
+        patchedDependencies: { 'promzard@2.0.0': PROMZARD_PATCH.path },
+    });
+    try {
+        await mkdir(path.join(root, 'patches'), { recursive: true });
+        await cp(installed, copy, { recursive: true });
+        await cp(path.join(repositoryRoot, PROMZARD_PATCH.path), path.join(root, PROMZARD_PATCH.path));
+        await writeFile(path.join(root, 'package.json'), registration);
+        await writeFile(path.join(root, 'bun.lock'), registration);
+        const proof = verifyPromzardPatch(root);
+        const finding = { url: PROMZARD_PATCH.advisory, severity: 'high', version: '2.0.0' };
+        assert.equal(isVerifiedFinding('promzard', finding, [proof]), true);
+        assert.equal(isVerifiedFinding('promzard', finding, []), false);
+        await writeFile(path.join(copy, 'lib/index.js'), '// altered promzard');
+        assert.throws(() => verifyPromzardPatch(root), /fingerprint mismatch/u);
+    } finally {
+        await rm(root, { recursive: true, force: true });
+    }
+});
+
 void test('patched Seroval rejects forged array lengths and preserves ordinary router values', async () => {
     const { createRequire } = await import('node:module');
     const load = createRequire(import.meta.url);
