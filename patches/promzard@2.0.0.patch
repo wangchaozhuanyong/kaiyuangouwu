@@ -1,0 +1,21 @@
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -72,8 +72,16 @@
+     this.#ctx.require.resolve = (p) => Module._resolveFilename(p, mod)
+     this.#ctx.exports = mod.exports
+ 
+-    const body = `(function(${Object.keys(this.#ctx).join(', ')}) { ${files[this.#file]}\n })`
+-    runInThisContext(body, this.#file).apply(this.#ctx, Object.values(this.#ctx))
++    const keys = Object.keys(this.#ctx)
++    const values = []
++    for (const key of keys) {
++      if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key)) {
++        throw new TypeError(`Invalid promzard context key: ${key}`)
++      }
++      values.push(this.#ctx[key])
++    }
++    const body = `(function(${keys.join(', ')}) { ${files[this.#file]}\n })`
++    runInThisContext(body, this.#file).apply(this.#ctx, values)
+     this.#ctx.res = mod.exports
+ 
+     return this.#walk()

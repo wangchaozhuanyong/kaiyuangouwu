@@ -86,11 +86,24 @@ export const PHONE_NUMBER_PATCH = Object.freeze({
         'package.json': '8bc9342d4251ddc72b981490262a5b465a0ef7d9b2d69e7a1518c400b43e4458',
     }),
 });
+// No upstream fixed release exists for promzard; enforce strict JS identifier validation on ctx keys.
+export const PROMZARD_PATCH = Object.freeze({
+    advisory: 'https://github.com/advisories/GHSA-fc4x-77cm-c82f',
+    package: 'promzard',
+    version: '2.0.0',
+    path: 'patches/promzard@2.0.0.patch',
+    sha256: '3b3eb321a71534fc7f0dd37392c8c3a1b4afc4875b56b9fb38bf3a0500f7076a',
+    files: Object.freeze({
+        'lib/index.js': '4688991bf651de6c887b2b82893c079a960d2b6ae449db7ac1a0ed72dcca4956',
+        'package.json': 'b941d24d337fc52f985b3b44a0ba7eb4222e1cc8aa47d52187af0fb310a4260b',
+    }),
+});
 const VERIFIED_PATCHES = Object.freeze([
     BRACES_PATCH,
     HTTP_CACHE_PATCH,
     ZOD_COMPATIBILITY_PATCH,
     PHONE_NUMBER_PATCH,
+    PROMZARD_PATCH,
 ]);
 
 function installedPackagePaths(root, name) {
@@ -271,6 +284,49 @@ export function verifyPhoneNumberPatch(root, options) {
     return verifyInstalledPatch(root, PHONE_NUMBER_PATCH, assertPhoneNumberGuard, options);
 }
 
+export function assertPromzardGuard(promzard, packagePath) {
+    if (typeof promzard?.fromBuffer !== 'function') {
+        throw new Error('Patched promzard entrypoint is invalid');
+    }
+    if (!packagePath) return;
+    const probe = spawnSync(
+        process.execPath,
+        [
+            '-e',
+            [
+                'const promzard = require(process.argv[1]);',
+                '(async () => {',
+                '  const ok = await promzard.fromBuffer("module.exports = { ok: greeting }", { greeting: "hi" });',
+                '  if (ok?.ok !== "hi") throw new Error("Promzard normal compatibility failed");',
+                '  let blocked = false;',
+                '  try {',
+                '    await promzard.fromBuffer("module.exports = {}", { "a){globalThis.__pwned=1}//": "x" });',
+                '  } catch (e) {',
+                '    if (/Invalid promzard context key/u.test(e?.message ?? "")) blocked = true;',
+                '    else throw e;',
+                '  }',
+                '  if (!blocked || globalThis.__pwned) throw new Error("Promzard context key guard failed");',
+                '})().catch(e => { console.error(e); process.exit(1); });',
+            ].join('\n'),
+            packagePath,
+        ],
+        { encoding: 'utf8', timeout: 5000 },
+    );
+    if (probe.status !== 0) {
+        throw new Error('Patched promzard failed context key guard: ' + (probe.stderr || probe.stdout));
+    }
+}
+
+export function verifyPromzardPatch(root, options) {
+    const verified = verifyInstalledPatch(root, PROMZARD_PATCH, () => undefined, options);
+    const require = createRequire(import.meta.url);
+    for (const copy of verified.copies) {
+        const resolved = path.join(root, copy.path);
+        assertPromzardGuard(require(resolved), resolved);
+    }
+    return verified;
+}
+
 function assertSprintfPrecisionGuard({ sprintf, vsprintf }) {
     for (const [type, method] of [
         ['e', 'toExponential'],
@@ -347,6 +403,10 @@ export function verifyReportPatches(auditReport, root, options) {
         }
         if (patch === PHONE_NUMBER_PATCH) {
             verified.push(verifyPhoneNumberPatch(root, options));
+            continue;
+        }
+        if (patch === PROMZARD_PATCH) {
+            verified.push(verifyPromzardPatch(root, options));
             continue;
         }
         verified.push(
