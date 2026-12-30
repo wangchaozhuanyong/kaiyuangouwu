@@ -100,7 +100,8 @@ export function isVerifiedSecurityReplacement(name, advisory, verified) {
     return SECURITY_VENDORS.some(
         vendor =>
             vendor.original === name &&
-            advisory.url === vendor.advisory &&
+            (advisory.url === vendor.advisory ||
+                Boolean(vendor.additionalAdvisories?.includes(advisory.url))) &&
             advisory.severity === vendor.severity &&
             (advisory.version === undefined ||
                 (advisory.replacement && advisory.version === vendor.originalVersion)) &&

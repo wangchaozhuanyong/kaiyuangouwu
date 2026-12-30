@@ -231,6 +231,7 @@
         }
     },
     "patchedDependencies": {
+        "domutils@4.1.2": "patches/domutils@4.1.2.patch",
         "graphql-scalars@1.26.0": "patches/graphql-scalars@1.26.0.patch",
         "husky@4.3.8": "patches/husky@4.3.8.patch",
         "promzard@2.0.0": "patches/promzard@2.0.0.patch",

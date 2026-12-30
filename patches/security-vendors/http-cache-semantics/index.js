@@ -494,6 +494,7 @@ module.exports = class CachePolicy {
             .toLowerCase()
             .split(/\s*,\s*/);
         for (const name of fields) {
+            if (name === '*') return false;
             if (req.headers[name] !== this._reqHeaders[name]) return false;
         }
         return true;

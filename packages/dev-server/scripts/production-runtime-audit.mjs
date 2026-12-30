@@ -54,7 +54,7 @@ export const HTTP_CACHE_PATCH = Object.freeze({
     path: 'patches/http-cache-semantics@4.2.0.patch',
     sha256: 'ef5fa630ed4a64ff13eeea43113d5e137d351881afa4afd2db78249629c58db9',
     files: Object.freeze({
-        'index.js': 'fc7b3f0265b7a7d0fee83bafa47186a66495720d3179801c2be3083de6d0cf76',
+        'index.js': '20f49d5bd2b9e909ca1c06c63cf41205019ead5f14eef5c19b1380b2ffa30bc0',
         'package.json': 'bee0609d5ab09a590afe0e1209d3702b0afb0a3c158492f90902a724d889d22b',
     }),
 });
@@ -173,6 +173,16 @@ function assertCacheReuseGuard(CachePolicy) {
     check({ 'cache-control': 'public, max-age=1' }, true, true);
     check({ 'cache-control': 'public, max-age=1', 'set-cookie': 'synthetic=1' }, true, true);
     check({ 'cache-control': 'max-age=1', 'set-cookie': 'synthetic=1' }, false, true);
+    for (const vary of ['*', ' * ', 'Accept-Encoding, *', '*, Accept-Encoding']) {
+        const policy = new CachePolicy(
+            { ...request, headers: { 'accept-encoding': 'gzip' } },
+            { status: 200, headers: { 'cache-control': 'public, max-age=60', vary } },
+            { shared: true },
+        );
+        if (policy.satisfiesWithoutRevalidation({ ...request, headers: { 'accept-encoding': 'gzip' } })) {
+            throw new Error('Patched http-cache-semantics failed Vary wildcard guard');
+        }
+    }
 }
 
 function verifyInstalledPatch(

@@ -1007,6 +1007,7 @@
   ],
   "patchedDependencies": {
     "promzard@2.0.0": "patches/promzard@2.0.0.patch",
+    "domutils@4.1.2": "patches/domutils@4.1.2.patch",
     "brace-expansion@5.0.12": "patches/brace-expansion@5.0.12.patch",
     "@rushstack/ts-command-line@5.3.12": "patches/@rushstack%2Fts-command-line@5.3.12.patch",
     "graphql-scalars@1.26.0": "patches/graphql-scalars@1.26.0.patch",
