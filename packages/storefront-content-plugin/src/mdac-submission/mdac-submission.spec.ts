@@ -3,7 +3,6 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MdacSubmitOutcome } from './mdac-submitter';
 
 import { MdacSubmissionService } from './mdac-submission.service';
 import { MdacSubmissionStore } from './mdac-submission.store';
@@ -13,6 +12,7 @@ import {
     submissionWindowOpensAt,
     type MdacOfficialPayload,
 } from './mdac-submission.types';
+import { type MdacSubmitOutcome } from './mdac-submitter';
 
 const validPayload: MdacOfficialPayload = {
     name: 'ZHANG SAN',
